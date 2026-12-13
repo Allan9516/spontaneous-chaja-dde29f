@@ -49,9 +49,14 @@ canvas{display:block;margin:0 auto;touch-action:none}
 .foot .sc small{display:block;font-size:13px;opacity:.7;font-weight:500}
 .coin{display:flex;align-items:center;gap:6px;padding:0 14px;font-weight:700}
 .ci{display:inline-block;width:18px;height:18px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffc21a 55%,#c98a00);box-shadow:inset 0 0 0 2px #b07800;vertical-align:-3px}
-.boost{display:flex;gap:10px;justify-content:center}
-.boost button{position:relative;flex:1;max-width:130px;padding:4px 8px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;line-height:1.1;gap:2px}
-.boost svg,.boost img{width:26px;height:26px}
+.boost{display:flex;gap:6px;justify-content:center}
+.boost button{position:relative;flex:1;max-width:110px;padding:4px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;line-height:1.1;gap:2px}
+.boost svg,.boost img{width:24px;height:24px}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:none}
+.tabs button{flex:1;min-height:40px;padding:0 10px;font-size:15px}
+.tabs button.cur{background:var(--acc);color:#fff;box-shadow:0 3px 0 #a3003a}
+.skins{display:flex;gap:2px;flex:none}.skins img{width:26px;height:26px}
+.deal{background:linear-gradient(135deg,light-dark(#fff3c4,#4a3a10),light-dark(#ffe0ec,#3a2640))}
 .boost b{position:absolute;top:-7px;right:-5px;background:var(--acc);color:#fff;border-radius:11px;font-size:13px;min-width:22px;padding:1px 6px}
 .boost b.buy{background:#2a9d4a}
 .boost button.on{background:var(--gold);color:#3a0d24}
@@ -113,17 +118,20 @@ const N=8,cvs=$('board'),g=cvs.getContext('2d'),wrap=$('wrap');
 const COL=[['#ff8da0','#ee1d48','#8a0a23'],['#ffcd85','#ff8a1c','#9a4300'],['#fff3a0','#ffcf00','#9a7300'],['#9ff7ab','#20c049','#0b6624'],['#9dcdff','#2a7bff','#0b3a8f'],['#e2b2ff','#9a3cff','#4c1194']];
 let W=320,S=40,dpr=1,sprites={},icons={};
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
-const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1},themes:['berry'],theme:'berry',gift:'',at:0});
+const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
+function fixSave(){const d=DEF();save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
 const THEMES={berry:{n:'Hindbær',p:0,bg:'#ffd3e2',dk:'#1d1220',tray:'#1d5866'},mint:{n:'Mynte',p:300,bg:'#c6f1df',dk:'#0f241f',tray:'#8a2d5f'},sky:{n:'Himmel',p:500,bg:'#cfe5ff',dk:'#0e1a2e',tray:'#d94a32'},sun:{n:'Solnedgang',p:800,bg:'#ffdcae',dk:'#2a160c',tray:'#3b2c80'},night:{n:'Stjernenat',p:1200,bg:'#d9d4ff',dk:'#120f26',tray:'#0b0a18'},gold:{n:'Guldæske',p:2000,bg:'#fff0a8',dk:'#221c08',tray:'#16161e'}};
-const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},bomb:{n:'Regnbuekugle',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
+const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
+const SKINS={classic:{n:'Klassisk',d:'Det almindelige blanke slik',p:0},gem:{n:'Ædelsten',d:'Slibede sten med glimt',p:400},pastel:{n:'Pastel',d:'Bløde, lyse farver',p:600},neon:{n:'Neon',d:'Selvlysende slik i mørket',p:1000}};
+const BAG={n:'Lykkepose',d:'2–4 tilfældige boostere – måske med mønter i',p:150};
 const today=()=>new Date().toISOString().slice(0,10);
 let cloudRef=null,saving=false,dirty=false,sync='Gemmer kun på denne enhed';
 function persist(){save.at=Date.now();try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}cloudSave()}
 async function cloudSave(){
   if(!cloudRef)return;if(saving){dirty=true;return}saving=true;
-  try{await cloudRef.set({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,gift:save.gift,at:save.at});sync='Gemt på din Claude-konto'}catch(e){sync='Kunne ikke gemme online lige nu'}
+  try{await cloudRef.set({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,at:save.at});sync='Gemt på din Claude-konto'}catch(e){sync='Kunne ikke gemme online lige nu'}
   saving=false;if(dirty){dirty=false;cloudSave()}
 }
 function merge(d){
@@ -133,6 +141,7 @@ function merge(d){
     const inv=d.inv||{};for(const k in BOOST)save.inv[k]=Math.max(0,Math.floor(+inv[k])||0);
     save.themes=Array.isArray(d.themes)?d.themes.filter(t=>THEMES[t]):['berry'];if(!save.themes.includes('berry'))save.themes.push('berry');
     save.theme=THEMES[d.theme]&&save.themes.includes(d.theme)?d.theme:'berry';
+    save.skins=Array.isArray(d.skins)?[...new Set(['classic',...d.skins.filter(t=>SKINS[t])])]:['classic'];save.skin=save.skins.includes(d.skin)?d.skin:'classic';sprites={};icons={};
     save.gift=typeof d.gift==='string'?d.gift.slice(0,10):'';save.at=+d.at;ch=true;
   }
   if(m>save.max){save.max=m;ch=true}
@@ -152,7 +161,7 @@ async function cloudLoad(){
     const ds=(d&&d.stars)||{};
     if(!d||save.at>(+d.at||0)||save.max>(+d.max||1)||Object.keys(save.stars).some(k=>save.stars[k]>(+ds[k]||0)))cloudSave();
   }catch(e){cloudRef=cloudRef||null}
-  finally{applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
+  finally{fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
 }
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const ri=n=>Math.floor(Math.random()*n);
@@ -172,7 +181,8 @@ function path(k,t,x,y,R){
   else for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.5:R*1.02;k.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}
   k.closePath();
 }
-function makeSprite(t,s){
+function makeSprite(t,s,skin){
+  skin=skin||save.skin;
   const z=Math.max(8,Math.round(S*dpr)),o=document.createElement('canvas');o.width=o.height=z;
   const k=o.getContext('2d'),x=z/2,y=z/2,R=z*.4;k.lineJoin='round';
   if(s==='b'){
@@ -182,14 +192,33 @@ function makeSprite(t,s){
     k.beginPath();k.arc(x,y,R*.2,0,7);k.fillStyle='#fff';k.fill();
     return o;
   }
-  const[li,mid,dk]=COL[t];
+  let[li,mid,dk]=COL[t];
+  if(skin==='pastel'){const mix=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*a).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)};dk=mix(mid,.05);mid=mix(mid,.45);li=mix(li,.7)}
+  if(skin==='neon'){
+    if(s==='w'){rr(k,x-R*1.1,y-R*1.1,R*2.2,R*2.2,R*.55);k.lineWidth=z*.04;k.setLineDash([z*.07,z*.045]);k.strokeStyle=li;k.stroke();k.setLineDash([])}
+    path(k,t,x,y,R*.92);k.fillStyle='#1b0f2e';k.fill();
+    k.shadowColor=mid;k.shadowBlur=z*.14;k.lineWidth=z*.075;k.strokeStyle=mid;k.stroke();k.shadowBlur=z*.05;k.lineWidth=z*.025;k.strokeStyle=li;k.stroke();k.shadowBlur=0;
+    if(s==='h'||s==='v'){k.save();path(k,t,x,y,R*.85);k.clip();k.fillStyle=li;for(let i=-1;i<=1;i++){if(s==='h')k.fillRect(x-R*1.2,y+i*R*.5-R*.07,R*2.4,R*.14);else k.fillRect(x+i*R*.5-R*.07,y-R*1.2,R*.14,R*2.4)}k.restore()}
+    else{path(k,t,x,y,R*.4);k.fillStyle=mid+'88';k.fill()}
+    return o;
+  }
   if(s==='w'){rr(k,x-R*1.1,y-R*1.1,R*2.2,R*2.2,R*.55);k.fillStyle=li+'aa';k.fill();k.lineWidth=z*.04;k.setLineDash([z*.07,z*.045]);k.strokeStyle='#fff';k.stroke();k.setLineDash([])}
   const gr=k.createRadialGradient(x-R*.35,y-R*.4,R*.08,x,y,R*1.1);gr.addColorStop(0,li);gr.addColorStop(.55,mid);gr.addColorStop(1,dk);
   path(k,t,x,y,R);k.fillStyle=gr;k.fill();k.lineWidth=z*.035;k.strokeStyle=dk;k.stroke();
   if(s==='h'||s==='v'){k.save();path(k,t,x,y,R);k.clip();k.fillStyle='rgba(255,255,255,.88)';for(let i=-1;i<=1;i++){if(s==='h')k.fillRect(x-R*1.2,y+i*R*.55-R*.1,R*2.4,R*.2);else k.fillRect(x+i*R*.55-R*.1,y-R*1.2,R*.2,R*2.4)}k.restore()}
-  k.beginPath();k.ellipse(x-R*.28,y-R*.36,R*.26,R*.13,-.6,0,7);k.fillStyle='rgba(255,255,255,.65)';k.fill();
+  if(skin==='gem'){
+    k.save();path(k,t,x,y,R);k.clip();
+    path(k,t,x,y,R*.5);k.fillStyle='rgba(255,255,255,.22)';k.fill();k.lineWidth=z*.02;k.strokeStyle='rgba(255,255,255,.55)';k.stroke();
+    k.globalAlpha=.35;k.lineWidth=z*.015;for(let i=0;i<8;i++){const a=i*Math.PI/4;k.beginPath();k.moveTo(x+Math.cos(a)*R*.5,y+Math.sin(a)*R*.5);k.lineTo(x+Math.cos(a)*R*1.2,y+Math.sin(a)*R*1.2);k.stroke()}
+    k.globalAlpha=1;k.restore();
+    const sx=x-R*.35,sy=y-R*.4,q=R*.3;k.beginPath();k.moveTo(sx,sy-q);k.quadraticCurveTo(sx,sy,sx+q,sy);k.quadraticCurveTo(sx,sy,sx,sy+q);k.quadraticCurveTo(sx,sy,sx-q,sy);k.quadraticCurveTo(sx,sy,sx,sy-q);k.fillStyle='#fff';k.fill();
+    return o;
+  }
+  k.beginPath();k.ellipse(x-R*.28,y-R*.36,R*.26,R*.13,-.6,0,7);k.fillStyle=skin==='pastel'?'rgba(255,255,255,.8)':'rgba(255,255,255,.65)';k.fill();
   return o;
 }
+const preview={};
+function skinPrev(sk){return preview[sk]||(preview[sk]=[0,4,5].map(c=>makeSprite(c,'',sk).toDataURL()))}
 const spr=p=>sprites[p.c+p.s]||(sprites[p.c+p.s]=makeSprite(p.c,p.s));
 const icon=c=>icons[c]||(icons[c]=spr({c,s:''}).toDataURL());
 
@@ -514,8 +543,11 @@ card.addEventListener('click',e=>{
   else if(a==='backup')backup();
   else if(a==='copy'){const t=$('bcode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>$('bmsg').textContent='Kopieret! Gem den fx i Noter.',()=>$('bmsg').textContent='Markér teksten og kopiér den selv.')}catch(_){$('bmsg').textContent='Markér teksten og kopiér den selv.'}}
   else if(a==='restore'){const d=readCode($('bin').value);if(!d){$('bmsg2').textContent='Koden virker ikke – tjek at du har det hele med.';return}
-    save=Object.assign(DEF(),d);save.at=Date.now();persist();applyTheme();coinsUI();start(save.max);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${save.max} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
+    save=Object.assign(DEF(),d);fixSave();sprites={};icons={};save.at=Date.now();persist();applyTheme();coinsUI();start(save.max);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${save.max} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
+  else if(b.dataset.tab)shop(b.dataset.tab);
+  else if(a==='bag')openBag();
   else if(b.dataset.buy){const k=b.dataset.buy;if(save.coins>=BOOST[k].p){save.coins-=BOOST[k].p;save.inv[k]++;persist();coinsUI();renderBoost();shop()}}
+  else if(b.dataset.sk){const t=b.dataset.sk;if(!save.skins.includes(t)){if(save.coins<SKINS[t].p)return;save.coins-=SKINS[t].p;save.skins.push(t)}save.skin=t;sprites={};icons={};$('goal')._h=null;$('boost')._h=null;need=true;persist();coinsUI();ui();renderBoost();shop()}
   else if(b.dataset.th){const t=b.dataset.th;if(!save.themes.includes(t)){if(save.coins<THEMES[t].p)return;save.coins-=THEMES[t].p;save.themes.push(t)}save.theme=t;persist();applyTheme();coinsUI();shop()}
 });
 $('bLevels').onclick=levels;
@@ -524,7 +556,10 @@ $('bShop').onclick=()=>{if(!busy)shop()};
 /* ---------- mønter, butik, boostere, temaer ---------- */
 const ICO={hammer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l8.5-8.5"/><path d="M13 3.5l7.5 7.5-3 3L10 6.5z" fill="#ffc21a"/></svg>',
 shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
-bomb:()=>`<img alt="" src="${icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL())}">`};
+bomb:()=>`<img alt="" src="${icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL())}">`,
+stripe:()=>`<img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">`,
+moves:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff2f6d"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">+3</text></svg>',
+bag:'<svg viewBox="0 0 24 24"><path d="M7 8c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#a3003a" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#ff2f6d"/><path d="M12 11l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#ffc21a"/></svg>'};
 const ico=k=>typeof ICO[k]==='function'?ICO[k]():ICO[k];
 let tool=null;
 function coinsUI(){$('co').textContent=fmt(save.coins)}
@@ -540,6 +575,9 @@ $('boost').addEventListener('click',async e=>{
   if(k==='hammer'){tool=tool==='hammer'?null:'hammer';sel=null;if(tool)banner('Tryk på et slik');renderBoost();return}
   tool=null;busy=true;save.inv[k]--;persist();renderBoost();lastAct=Date.now();hint=null;
   if(k==='shuffle'){await reshuffle();combo=1;await cascade()}
+  else if(k==='moves'){moves+=3;banner('+3 træk')}
+  else if(k==='stripe'){const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0)cand.push(p)}
+    for(let i=0;i<3&&cand.length;i++){const p=cand.splice(ri(cand.length),1)[0];p.s=Math.random()<.5?'h':'v';p.sc=1.6}banner('Striber!')}
   else{const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s)cand.push(p)}
     if(cand.length){const p=cand[ri(cand.length)];p.s='b';p.c=-1;p.sc=1.6;banner('Regnbuekugle!')}}
   busy=false;ui();check();
@@ -549,11 +587,30 @@ async function useHammer(r,c){
   fx.push({t:'w',r,c,l:1});blast(new Set([r*N+c]));await after();await cascade();
   busy=false;lastAct=Date.now();ui();check();
 }
-function shop(){
-  const bo=Object.keys(BOOST).map(k=>{const o=BOOST[k];return`<div class="row"><span class="ico">${ico(k)}</span><div>${o.n} <small>${o.d} · har ${save.inv[k]}</small></div><button data-buy="${k}" ${save.coins>=o.p?'':'disabled'}><i class="ci"></i>${o.p}</button></div>`}).join('');
-  const th=Object.keys(THEMES).map(k=>{const t=THEMES[k],own=save.themes.includes(k),on=save.theme===k;
-    return`<div class="row"><span class="sw" style="background:${t.bg};border-color:${t.tray}"></span><div>${t.n}<small>${on?'I brug':own?'Ejer du':'Nyt tema til spillet'}</small></div>${on?'':own?`<button data-th="${k}">Brug</button>`:`<button data-th="${k}" ${save.coins>=t.p?'':'disabled'}><i class="ci"></i>${fmt(t.p)}</button>`}</div>`}).join('');
-  open(`<h2>Butik</h2><p class="reward"><i class="ci"></i> ${fmt(save.coins)}</p><p style="font-size:14px">Tjen mønter ved at klare baner – flere stjerner giver flere mønter.</p><div class="shop"><h3>Boostere</h3>${bo}<h3>Temaer</h3>${th}</div><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+let shopTab='boost';
+function buyBtn(attr,price){return`<button ${attr} ${save.coins>=price?'':'disabled'}><i class="ci"></i>${fmt(price)}</button>`}
+function shop(tab){
+  if(tab)shopTab=tab;let body='';
+  if(shopTab==='boost'){
+    body=`<div class="row deal"><span class="ico">${ico('bag')}</span><div>${BAG.n}<small>${BAG.d}</small></div>${buyBtn('data-a="bag"',BAG.p)}</div>`+
+    Object.keys(BOOST).map(k=>{const o=BOOST[k];return`<div class="row"><span class="ico">${ico(k)}</span><div>${o.n}<small>${o.d} · har ${save.inv[k]}</small></div>${buyBtn(`data-buy="${k}"`,o.p)}</div>`}).join('');
+  }else if(shopTab==='skin'){
+    body=Object.keys(SKINS).map(k=>{const t=SKINS[k],own=save.skins.includes(k),on=save.skin===k;
+      return`<div class="row"><span class="skins">${skinPrev(k).map(u=>`<img alt="" src="${u}">`).join('')}</span><div>${t.n}<small>${on?'I brug':own?'Ejer du':t.d}</small></div>${on?'':own?`<button data-sk="${k}">Brug</button>`:buyBtn(`data-sk="${k}"`,t.p)}</div>`}).join('');
+  }else{
+    body=Object.keys(THEMES).map(k=>{const t=THEMES[k],own=save.themes.includes(k),on=save.theme===k;
+      return`<div class="row"><span class="sw" style="background:${t.bg};border-color:${t.tray}"></span><div>${t.n}<small>${on?'I brug':own?'Ejer du':'Nye farver til spillet'}</small></div>${on?'':own?`<button data-th="${k}">Brug</button>`:buyBtn(`data-th="${k}"`,t.p)}</div>`}).join('');
+  }
+  const tb=[['boost','Boostere'],['skin','Slik'],['theme','Temaer']].map(([k,n])=>`<button data-tab="${k}" class="${shopTab===k?'cur':''}">${n}</button>`).join('');
+  const sc=$('card').querySelector('.shop'),top=sc&&modal.classList.contains('open')?sc.scrollTop:0;
+  open(`<h2>Butik</h2><p class="reward"><i class="ci"></i> ${fmt(save.coins)}</p><div class="tabs">${tb}</div><div class="shop">${body}</div><p style="font-size:13px;opacity:.75;margin:0">Tjen mønter ved at klare baner – flere stjerner giver flere mønter.</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+  if(!tab&&top){const n=$('card').querySelector('.shop');if(n)n.scrollTop=top}
+}
+function openBag(){
+  if(save.coins<BAG.p)return;save.coins-=BAG.p;
+  const ks=Object.keys(BOOST),got={},n=2+ri(3);for(let i=0;i<n;i++){const k=ks[ri(ks.length)];got[k]=(got[k]||0)+1;save.inv[k]++}
+  const bonus=Math.random()<.3?[50,100,250][ri(3)]:0;save.coins+=bonus;persist();coinsUI();renderBoost();
+  open(`<h2>Lykkepose!</h2><p>Du fik:</p><div class="shop">${Object.keys(got).map(k=>`<div class="row"><span class="ico">${ico(k)}</span><div>${got[k]} × ${BOOST[k].n}</div></div>`).join('')}${bonus?`<div class="row deal"><span class="ico"><i class="ci" style="width:30px;height:30px"></i></span><div>+${bonus} mønter</div></div>`:''}</div><div class="btns"><button data-tab="boost">Tilbage til butik</button><button class="main" data-a="close">Spil</button></div>`);
 }
 function clean(d){
   if(!d||typeof d!=='object')return null;const o=DEF();
@@ -562,11 +619,12 @@ function clean(d){
   o.coins=Math.max(0,Math.min(1e7,Math.floor(+d.coins)||0));
   const inv=d.inv||{};for(const k in BOOST)o.inv[k]=Math.max(0,Math.min(999,Math.floor(+inv[k])||0));
   o.themes=Array.isArray(d.themes)?[...new Set(['berry',...d.themes.filter(t=>THEMES[t])])]:['berry'];
-  o.theme=o.themes.includes(d.theme)?d.theme:'berry';o.gift=typeof d.gift==='string'?d.gift.slice(0,10):'';
+  o.theme=o.themes.includes(d.theme)?d.theme:'berry';
+  o.skins=Array.isArray(d.skins)?[...new Set(['classic',...d.skins.filter(t=>SKINS[t])])]:['classic'];o.skin=o.skins.includes(d.skin)?d.skin:'classic';o.gift=typeof d.gift==='string'?d.gift.slice(0,10):'';
   return o;
 }
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%1679616;return h.toString(36).padStart(4,'0')};
-function makeCode(){const j=JSON.stringify({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,gift:save.gift}),b=btoa(j);return'SS1-'+sum(b)+'-'+b}
+function makeCode(){const j=JSON.stringify({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift}),b=btoa(j);return'SS1-'+sum(b)+'-'+b}
 function readCode(t){
   try{const m=String(t).replace(/\s+/g,'').match(/^SS1-([0-9a-z]{4})-([A-Za-z0-9+/=]+)$/);if(!m||sum(m[2])!==m[1])return null;return clean(JSON.parse(atob(m[2])))}catch(e){return null}
 }
@@ -610,7 +668,7 @@ cvs.addEventListener('pointercancel',()=>{down=null});
 
 const ro=new ResizeObserver(size);ro.observe(wrap);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-applyTheme();coinsUI();size();start(save.max);requestAnimationFrame(frame);cloudLoad();
+fixSave();applyTheme();coinsUI();size();start(save.max);requestAnimationFrame(frame);cloudLoad();
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true});
 }
 </script>
