@@ -138,6 +138,7 @@ const N=8,cvs=$('board'),g=cvs.getContext('2d'),wrap=$('wrap');
 const COL=[['#ff8da0','#ee1d48','#8a0a23'],['#ffcd85','#ff8a1c','#9a4300'],['#fff3a0','#ffcf00','#9a7300'],['#9ff7ab','#20c049','#0b6624'],['#9dcdff','#2a7bff','#0b3a8f'],['#e2b2ff','#9a3cff','#4c1194']];
 let W=320,S=40,dpr=1,sprites={},icons={};
 const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
+let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
 const VER='2.0 test';
 const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1},tut:{},giftL:0});
@@ -261,6 +262,12 @@ function path(k,t,x,y,R){
 }
 function makeSprite(t,s,skin){
   skin=skin||save.skin;
+  if(t===-2){const z=Math.max(8,Math.round(S*dpr)),o=document.createElement('canvas');o.width=o.height=z;const k=o.getContext('2d'),R=z*.2;
+    k.lineCap='round';k.strokeStyle='#3d7a1e';k.lineWidth=z*.06;k.beginPath();k.moveTo(z*.36,z*.58);k.quadraticCurveTo(z*.42,z*.25,z*.6,z*.16);k.moveTo(z*.66,z*.6);k.quadraticCurveTo(z*.64,z*.3,z*.6,z*.16);k.stroke();
+    k.fillStyle='#5cb82e';k.beginPath();k.ellipse(z*.7,z*.17,z*.13,z*.06,-.4,0,7);k.fill();
+    for(const[x,y]of[[z*.33,z*.66],[z*.66,z*.68]]){const g2=k.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R*1.1);g2.addColorStop(0,'#ff9aa8');g2.addColorStop(.5,'#e0102f');g2.addColorStop(1,'#6e0010');
+      k.beginPath();k.arc(x,y,R,0,7);k.fillStyle=g2;k.fill();k.lineWidth=z*.03;k.strokeStyle='#5a000e';k.stroke();k.beginPath();k.ellipse(x-R*.35,y-R*.4,R*.3,R*.15,-.6,0,7);k.fillStyle='rgba(255,255,255,.7)';k.fill()}
+    return o}
   const z=Math.max(8,Math.round(S*dpr)),o=document.createElement('canvas');o.width=o.height=z;
   const k=o.getContext('2d'),x=z/2,y=z/2,R=z*.4;k.lineJoin='round';
   if(s==='b'){
@@ -297,6 +304,19 @@ function makeSprite(t,s,skin){
 }
 const preview={};
 function skinPrev(sk){return preview[sk]||(preview[sk]=[0,4,5].map(c=>makeSprite(c,'',sk).toDataURL()))}
+function drawBox(k,x,y,z,lv){
+  const m=z*.06;rr(k,x+m,y+m,z-2*m,z-2*m,z*.14);const g2=k.createLinearGradient(x,y,x,y+z);
+  g2.addColorStop(0,lv>1?'#a8682e':'#e3a75a');g2.addColorStop(1,lv>1?'#6e3c12':'#b8772e');k.fillStyle=g2;k.fill();k.lineWidth=z*.05;k.strokeStyle=lv>1?'#4a2408':'#7a4512';k.stroke();
+  k.strokeStyle='rgba(255,255,255,.35)';k.lineWidth=z*.035;for(let i=1;i<3;i++){k.beginPath();k.moveTo(x+z*.16,y+z*i/3);k.lineTo(x+z*.84,y+z*i/3);k.stroke()}
+  if(lv>1){k.strokeStyle='#ffd27a';k.lineWidth=z*.07;k.beginPath();k.moveTo(x+z*.2,y+z*.2);k.lineTo(x+z*.8,y+z*.8);k.moveTo(x+z*.8,y+z*.2);k.lineTo(x+z*.2,y+z*.8);k.stroke()}
+}
+function drawLock(k,x,y,z){
+  k.save();k.lineWidth=z*.08;k.strokeStyle='rgba(40,10,40,.85)';rr(k,x+z*.08,y+z*.08,z*.84,z*.84,z*.2);k.stroke();
+  k.beginPath();k.moveTo(x+z*.1,y+z*.5);k.lineTo(x+z*.9,y+z*.5);k.moveTo(x+z*.5,y+z*.1);k.lineTo(x+z*.5,y+z*.9);k.stroke();
+  k.strokeStyle='rgba(255,140,220,.55)';k.lineWidth=z*.025;rr(k,x+z*.08,y+z*.08,z*.84,z*.84,z*.2);k.stroke();k.restore();
+}
+function boxIcon(){if(icons.box)return icons.box;const o=document.createElement('canvas');o.width=o.height=64;drawBox(o.getContext('2d'),0,0,64,1);return icons.box=o.toDataURL()}
+function lockIcon(){if(icons.lock)return icons.lock;const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d');k.drawImage(makeSprite(4,''),0,0,64,64);drawLock(k,0,0,64);return icons.lock=o.toDataURL()}
 const spr=p=>sprites[p.c+p.s]||(sprites[p.c+p.s]=makeSprite(p.c,p.s));
 const icon=c=>icons[c]||(icons[c]=spr({c,s:''}).toDataURL());
 
@@ -348,12 +368,28 @@ const HAND=[
  {t:'jelly',g:'diamond',d:'half',p:2,w:2},
  {t:'score',g:6500,p:5,w:3}
 ];
-const TYPES=['score','collect','jelly'],typeMemo={};
+/* forhindringer introduceres fra bane 31 i fast rækkefølge. box: [rækker] eller 'mid'/'ring'/'pillars', bl: lag, lk: antal låste, ing: antal ingredienser, sp: antal specialslik */
+const HAND2=[
+ {t:'box',box:'mid',bl:1,w:0,tut:'box'},
+ {t:'collect',g:{0:16},box:'pillars',bl:1,w:1},
+ {t:'box',box:'ring',bl:2,w:1,tut:'box2'},
+ {t:'collect',g:{4:14,2:14},lk:8,w:0,tut:'lock'},
+ {t:'jelly',g:'center',lk:6,w:1},
+ {t:'ing',ing:1,w:0,tut:'ing'},
+ {t:'ing',ing:2,box:'pillars',bl:1,w:2},
+ {t:'sp',sp:5,w:0,tut:'sp'},
+ {t:'box',box:'mid',bl:2,g2:{k:'jelly',g:'top'},w:1},
+ {t:'ing',ing:2,g2:{k:'collect',g:{1:14}},lk:6,w:3}
+];
+const BOXP={mid:(r,c)=>(r===3||r===4)&&c>=1&&c<=6,ring:(r,c)=>(r===2||r===5)&&c>=2&&c<=5||(c===2||c===5)&&r>=2&&r<=5,
+  pillars:(r,c)=>(c===1||c===6)&&r>=3&&r<=6,row:(r,c)=>r===4,corners:(r,c)=>(r<=1||r>=6)&&(c<=1||c>=6),cross:(r,c)=>(r===3||r===4)&&(c===3||c===4)||r===3&&c===0||r===4&&c===7};
+const TYPES=['score','collect','jelly','box','ing','sp'],typeMemo={};
 function typeOf(n){
-  if(n<=HAND.length)return HAND[n-1].t;if(typeMemo[n])return typeMemo[n];
-  for(let k=HAND.length+1;k<=n;k++){if(typeMemo[k])continue;
-    const R=rng(k*104729+11);let t=['score','collect','collect','jelly','jelly'][Math.floor(R()*5)];
-    const a=typeOf(k-1),b=typeOf(k-2);if(t===a&&t===b)t=TYPES[(TYPES.indexOf(t)+1+Math.floor(R()*2))%3];typeMemo[k]=t}
+  const H=HAND.length,H2=H+HAND2.length;
+  if(n<=H)return HAND[n-1].t;if(n<=H2)return HAND2[n-H-1].t;if(typeMemo[n])return typeMemo[n];
+  for(let k=H2+1;k<=n;k++){if(typeMemo[k])continue;
+    const R=rng(k*104729+11),pool=['score','collect','collect','jelly','jelly','box','box','ing','sp'];let t=pool[Math.floor(R()*pool.length)];
+    const a=typeOf(k-1),b=typeOf(k-2);if(t===a&&t===b){const alt=TYPES.filter(x=>x!==t);t=alt[Math.floor(R()*alt.length)]}typeMemo[k]=t}
   return typeMemo[n];
 }
 /* tempo pr. træk (målt med simulation, se rapport) */
@@ -362,15 +398,25 @@ const RATE={pts:{5:750,6:480},col:{5:2.0,6:1.05}};
 const JN={small:[8,9,12,16],center:[11,14,17,25],diamond:[12,24,22,44],top:[21,30,34,46],checker:[18,24,24,45],ring:[15,27,21,38],cross:[25,30,37,44],rows:[24,60,44,100]};
 const SLACK=[1.65,1.35,1.04,1.5],STARF=[1,1.25];
 function makeLevel(n){
-  const c={n},h=n<=HAND.length?HAND[n-1]:null,R=rng(n*7919+3);
+  const H2=HAND.length+HAND2.length,c={n},h=n<=HAND.length?HAND[n-1]:n<=H2?HAND2[n-HAND.length-1]:null,R=rng(n*7919+3);
   c.nc=n<=12?5:6;c.type=typeOf(n);
   const gg=n-HAND.length,grow=gg>0?1+Math.log1p(gg/40)*.4+gg/3000:1,tight=gg>0?Math.max(.9,1-gg/2500):1;
-  c.w=h?h.w:(gg-1)%4;
+  c.w=h?h.w:(n-H2-1)%4;
   c.pat=h?(h.p||0):(R()<.45+Math.min(.3,gg/250)?1+Math.floor(R()*(PAT.length-1)):0);
   c.mask=[...Array(N)].map((_,r)=>[...Array(N)].map((_,k)=>PAT[c.pat](r,k)));
-  const cells=c.mask.flat().filter(Boolean).length,k64=cells/64;
-  c.jel=c.mask.map(row=>row.map(()=>0));
+  c.jel=c.mask.map(row=>row.map(()=>0));c.box=c.mask.map(row=>row.map(()=>0));c.lock=c.mask.map(row=>row.map(()=>0));
   if(h){c.tut=h.tut;c.pre=h.pre}
+  // forhindringer (samme placering ved hvert forsøg: alt herunder bruger banens faste seed)
+  const RB=rng(n*613+17),gen=!h&&n>H2;
+  let boxP=h?h.box:null,bl=h?(h.bl||1):1,lk=h?(h.lk||0):0;
+  if(gen){
+    if(c.type==='box'||RB()<Math.min(.45,.2+(n-H2)/300)){const ks=Object.keys(BOXP);boxP=ks[Math.floor(RB()*ks.length)];bl=RB()<Math.min(.6,.2+(n-H2)/200)?2:1}
+    if(RB()<Math.min(.4,.15+(n-H2)/300))lk=3+Math.floor(RB()*Math.min(5,2+(n-H2)/50));
+  }
+  if(c.type==='box'&&!boxP)boxP='mid';
+  if(boxP)for(let r=0;r<N;r++)for(let k=0;k<N;k++)if(c.mask[r][k]&&BOXP[boxP](r,k))c.box[r][k]=bl;
+  for(let i=0,t=0;i<lk&&t<200;t++){const r=1+Math.floor(RB()*6),k=Math.floor(RB()*N);if(c.mask[r][k]&&!c.box[r][k]&&!c.lock[r][k]){c.lock[r][k]=1;i++}}
+  const cells=c.mask.flat().filter(Boolean).length-c.box.flat().filter(Boolean).length,k64=cells/64;
   let need;
   if(c.type==='score'){
     c.target=h?h.g:Math.round(3800*grow/250)*250;
@@ -381,7 +427,7 @@ function makeLevel(n){
       while(Object.keys(c.items).length<kk){c.items[Math.floor(R()*c.nc)]=per}}
     const vals=Object.values(c.items),kk=vals.length;
     need=Math.max(...vals)/(RATE.col[c.nc]*k64)*(1+.18*(kk-1));
-  }else{
+  }else if(c.type==='jelly'){
     let shape,dbl;
     if(h){shape=h.g;dbl=h.d||''}
     else{const keys=Object.keys(JN).filter(x=>x!=='rows');shape=keys[Math.floor(R()*keys.length)];
@@ -391,22 +437,39 @@ function makeLevel(n){
     for(let tries=0;tries<2;tries++){
       jn=JN[shape]||JN.center;const R2=rng(n*31+5);
       for(let r=0;r<N;r++)for(let k=0;k<N;k++){
-        c.jel[r][k]=0;if(!c.mask[r][k]||!JEL[shape](r,k))continue;
+        c.jel[r][k]=0;if(!c.mask[r][k]||c.box[r][k]||c.lock[r][k]||!JEL[shape](r,k))continue;
         const two=dbl==='all'||(dbl==='half'&&R2()<.5)||(dbl==='center'&&JEL.center(r,k))||(dbl==='small'&&JEL.small(r,k));
         c.jel[r][k]=two?2:1;
       }
       let cnt=0,hits=0;c.jel.forEach(row=>row.forEach(v=>{if(v){cnt++;hits+=v}}));
       if(cnt<4){c.jel[3][3]=c.jel[3][4]=c.jel[4][3]=c.jel[4][4]=1;cnt=4;hits=4}
       const fd=cnt?(hits-cnt)/cnt:0;
-      need=(jn[i6]+(jn[2+i6]-jn[i6])*fd)*Math.max(.35,cnt/full);c.hits=hits;
+      need=(jn[i6]+(jn[2+i6]-jn[i6])*fd)*Math.max(.6,cnt/full);c.hits=hits;
       if(need*SLACK[c.w]*1.08<=45)break;if(dbl)dbl='';else if(shape!=='center'){shape='center';full=16}else break;
     }
+  }
+  if(c.type==='box'){let hits=0;c.box.forEach(row=>row.forEach(v=>hits+=v));need=4+hits*.5*(c.nc===6?1.25:1)}
+  if(c.type==='ing'){c.ing=h?h.ing:2+(R()<Math.min(.5,(n-H2)/200)?1:0);need=4+c.ing*(c.nc===6?9:7)}
+  if(c.type==='sp'){c.sp=h?h.sp:Math.round(5+Math.min(7,(n-H2)/30));need=c.sp*(c.nc===6?3.3:2.4)+2}
+  {const nb=c.box.flat().filter(Boolean).length,nl=c.lock.flat().filter(Boolean).length;if(need)need*=1+(c.type==='box'?0:nb*.015)+nl*.012}
+  // to mål samtidig
+  c.goals=[{k:c.type}];
+  let g2=h?h.g2:null;
+  if(gen&&n>H2+5&&RB()<.3&&!(boxP&&lk)&&c.type!=='ing'){const opts=['collect','jelly','box','sp'].filter(x=>x!==c.type&&!(x==='box'&&!boxP)&&!(x==='jelly'&&c.type==='box'));const k2=opts[Math.floor(RB()*opts.length)];
+    g2={k:k2,g:k2==='collect'?{[Math.floor(RB()*c.nc)]:Math.round(12*grow)}:k2==='jelly'?'small':null}}
+  if(g2){let n2=0;
+    if(g2.k==='collect'){c.items={...g2.g};n2=Math.max(...Object.values(c.items))/(RATE.col[c.nc]*k64)}
+    else if(g2.k==='jelly'){let cnt=0,sh='small';for(const cand of[g2.g||'small','top','checker','small']){sh=cand;cnt=0;for(let r=0;r<N;r++)for(let k=0;k<N;k++){c.jel[r][k]=c.mask[r][k]&&!c.box[r][k]&&!c.lock[r][k]&&JEL[cand](r,k)?1:0;if(c.jel[r][k])cnt++}if(cnt>=4)break}
+      let full=0;for(let r=0;r<N;r++)for(let k=0;k<N;k++)if(JEL[sh](r,k))full++;n2=(JN[sh]||JN.small)[c.nc===6?1:0]*Math.max(.35,cnt/full)}
+    else if(g2.k==='box'){let hits=0;c.box.forEach(row=>row.forEach(v=>hits+=v));n2=4+hits*.62}
+    else if(g2.k==='sp'){c.sp=5;n2=12}
+    c.goals.push({k:g2.k});need=Math.max(need,n2)+.35*Math.min(need,n2);
   }
   // hold målet inden for et rimeligt antal træk; sværhed vokser i stedet via huller, farver, dobbelt gelé og lidt færre ekstra træk
   if(c.type==='collect'&&need>30){const f=30/need;for(const k in c.items)c.items[k]=Math.max(8,Math.round(c.items[k]*f));need=30}
   if(c.type==='score'&&need>30){c.target=Math.round(c.target*30/need/250)*250;need=c.target/(RATE.pts[c.nc]*k64)}
   c.need=need;
-  const sl=SLACK[c.w]*(c.type==='jelly'?1.08:1)*(c.tut&&n<=10?1.15:1)*tight;
+  const sl=SLACK[c.w]*(c.type==='jelly'||c.type==='ing'?1.08:1)*(c.tut&&(n<=10||n>HAND.length)?1.15:1)*tight;
   c.moves=Math.max(10,Math.min(45,Math.round(need*sl)));
   // stjerner: 1 = klaret; 2 og 3 kræver point (Sukkerstorm-bonus tæller kun delvist)
   c.mv=RATE.pts[c.nc]*k64;
@@ -442,7 +505,10 @@ const TUT={match:'Byt to slik ved siden af hinanden, så der kommer 3 ens på st
   stripe:'Match det stribede slik, så rydder det en hel række.',lt:'Lav en L- eller T-form for at få et indpakket slik, der eksploderer.',
   five:'5 på stribe giver en regnbuekugle. Byt den med et slik for at fjerne den farve.',holes:'Huller i brættet er tomme. Slik falder bare forbi dem.',
   six:'Nu er der 6 farver. Det er sværere at lave match, så kig efter specialslik!',double:'Mørk gelé skal rammes to gange.',
-  boost:'Sidder du fast? Brug en booster nederst. Du har fået en gratis hammer.'};
+  boost:'Sidder du fast? Brug en booster nederst. Du har fået en gratis hammer.',
+  box:'Karamelkasser knuses, når du laver match lige ved siden af dem eller rammer dem med specialslik.',box2:'Mørke kasser har 2 lag og skal rammes to gange.',
+  lock:'Slik i lakridslås kan ikke flyttes. Lav et match med dem for at åbne låsen.',ing:'Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.',
+  sp:'Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.'};
 
 /* ---------- logik ---------- */
 function findMatches(){
@@ -461,9 +527,10 @@ function matchAt(r,c){
 }
 function findMove(){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-    const p=grid[r][c];if(!p)continue;
+    const p=grid[r][c];if(!p||lock[r][c])continue;
     for(const[dr,dc]of[[0,1],[1,0]]){
-      const r2=r+dr,c2=c+dc,q=grid[r2]&&grid[r2][c2];if(!q)continue;
+      const r2=r+dr,c2=c+dc,q=grid[r2]&&grid[r2][c2];if(!q||lock[r2][c2])continue;
+      if(p.c===-2&&q.c===-2)continue;
       if(p.s==='b'||q.s==='b'||(p.s&&q.s))return[{r,c},{r:r2,c:c2}];
       grid[r][c]=q;grid[r2][c2]=p;const ok=matchAt(r,c)||matchAt(r2,c2);grid[r][c]=p;grid[r2][c2]=q;
       if(ok)return[{r,c},{r:r2,c:c2}];
@@ -480,17 +547,21 @@ function lineInfo(r,c){
   return{h,v,cells,c:p.c,s:p.s};
 }
 function evalSwap(r,c,r2,c2){
-  const p=grid[r][c],q=grid[r2][c2];if(!p||!q)return 0;
-  if(p.s==='b'||q.s==='b'||(p.s&&q.s))return 1;
+  const p=grid[r][c],q=grid[r2][c2];if(!p||!q||lock[r][c]||lock[r2][c2])return 0;
+  if(p.c===-2&&q.c===-2)return 0;
+  if((p.s==='b'||q.s==='b'||(p.s&&q.s))&&p.c!==-2&&q.c!==-2)return 1;
   grid[r][c]=q;grid[r2][c2]=p;let tot=0;
   for(const[a,b]of[[r,c],[r2,c2]]){
     const li=lineInfo(a,b);if(!li||(li.h<3&&li.v<3))continue;
     const len=Math.max(li.h,li.v);let v=len>=5?100:(li.h>=3&&li.v>=3)?70:len===4?50:10;
     if(li.s)v+=15;
     if(goal&&goal[li.c]>0)v+=6*Math.min(li.cells.length,goal[li.c]);
-    if(cfg&&cfg.type==='jelly')for(const[x,y]of li.cells)if(jel[x][y]>0)v+=6;
+    if(jelLeftAny())for(const[x,y]of li.cells)if(jel[x][y]>0)v+=6;
+    for(const[x,y]of li.cells){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(box[X]&&box[X][Y]>0)v+=5}if(lock[x][y])v+=4}
+    if(ingLeft>0)for(const[x,y]of li.cells)for(let u=x-1;u>=0;u--)if(grid[u][y]&&grid[u][y].c===-2){v+=45;break}
     tot+=v;
   }
+  if(tot&&(p.c===-2&&r2>r||q.c===-2&&r>r2))tot+=25;
   grid[r][c]=p;grid[r2][c2]=q;return tot;
 }
 function bestMove(){
@@ -506,23 +577,29 @@ function fill(){
   for(let t=0;t<60;t++){
     grid=[];
     for(let r=0;r<N;r++){grid[r]=[];for(let c=0;c<N;c++){
-      if(!mask[r][c]){grid[r][c]=null;continue}
+      if(!mask[r][c]||box[r][c]){grid[r][c]=null;continue}
       let col,n=0;
       do{col=ri(nc);n++}while(n<30&&((c>1&&grid[r][c-1]&&grid[r][c-2]&&grid[r][c-1].c===col&&grid[r][c-2].c===col)||(r>1&&grid[r-1][c]&&grid[r-2][c]&&grid[r-1][c].c===col&&grid[r-2][c].c===col)));
       grid[r][c]=P(col,'',r-N-1,c);
     }}
-    if(!findMatches().length&&findMove())return;
+    if(!findMatches().length&&findMove())break;
   }
+  if(cfg.ing){const RI=rng(L*977+3);let put=0;for(let t=0;t<60&&put<Math.min(2,cfg.ing);t++){const c=2+Math.floor(RI()*4);for(let r=4;r>=2;r--){const p=grid[r][c];if(p&&!lock[r][c]&&p.c>=0){p.c=-2;p.s='';put++;break}}}ingSpawn=cfg.ing-put}
+  for(let t=0;t<200&&(!findMove()||findMatches().length);t++){const r=ri(N),c=ri(N),p=grid[r][c];if(p&&p.c>=0&&!p.s)p.c=ri(nc)}
 }
 function gravity(){
   for(let c=0;c<N;c++){
-    const rows=[];for(let r=0;r<N;r++)if(mask[r][c])rows.push(r);
+    const rows=[];for(let r=0;r<N;r++)if(mask[r][c]&&!box[r][c]&&!lock[r][c])rows.push(r);
     const ps=rows.map(r=>grid[r][c]).filter(Boolean),miss=rows.length-ps.length;
-    rows.forEach((r,i)=>{grid[r][c]=i<miss?P(ri(nc),'',i-miss-.6,c):ps[i-miss]});
+    rows.forEach((r,i)=>{let np=null;if(i<miss){np=P(ri(nc),'',i-miss-.6,c);if(ingSpawn>0&&i===0&&c>=2&&c<=5&&ingOnBoard()<2&&Math.random()<.5){np.c=-2;ingSpawn--}}grid[r][c]=i<miss?np:ps[i-miss]});
   }
 }
+function ingOnBoard(){let n=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&grid[r][c].c===-2)n++;return n}
+function exitRow(c){for(let r=N-1;r>=0;r--)if(mask[r][c]&&!box[r][c]&&!lock[r][c])return r;return -1}
+function collectIng(){let got=0;for(let c=0;c<N;c++){const e=exitRow(c);if(e>0&&grid[e-1][c]&&grid[e-1][c].c===-2&&!lock[e-1][c]&&grid[e][c]&&grid[e][c].c!==-2){const t=grid[e][c];grid[e][c]=grid[e-1][c];grid[e-1][c]=t}}
+  for(let c=0;c<N;c++){const r=exitRow(c);const p=r>=0&&grid[r][c];if(p&&p.c===-2&&!lock[r][c]){grid[r][c]=null;dying.push(p);ingLeft=Math.max(0,ingLeft-1);got++;floatPts(c+.5,r+.5,1000);score+=inBonus?0:1000}}if(got){sfx('make');vib(20)}return got}
 function commonColor(){const n=Array(6).fill(0);grid.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]++}));return n.indexOf(Math.max(...n))}
-let hitJ=0;
+let hitJ=0;const unlockedNow=new Set(),unlocked=k=>unlockedNow.has(k);
 function hitCell(r,c,p){
   if(!inBonus)score+=60*combo;
   if(goal&&p.c>=0&&goal[p.c]>0)goal[p.c]--;
@@ -530,13 +607,16 @@ function hitCell(r,c,p){
   const col=p.c>=0?COL[p.c][1]:'#fff';
   for(let i=0;i<5;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.14,vy:(Math.random()-.8)*.12,l:1,col});
 }
+function hitBox(k,hb){if(hb.has(k))return;const r=Math.floor(k/N),c=k%N;if(!box[r]||!(box[r][c]>0))return;hb.add(k);box[r][c]--;score+=inBonus?0:100;for(let i=0;i<6;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.16,vy:(Math.random()-.8)*.12,l:1,col:'#c98a3e'})}
 function blast(set,keep,noFloat){
   keep=keep||new Set();bgDirty=true;
-  const q=[...set],done=new Set(),fired={},s0=score;hitJ=0;
+  const q=[...set],done=new Set(),fired={},s0=score,hb=new Set();hitJ=0;let unl=0;
   const add=(r,c)=>{if(r>=0&&r<N&&c>=0&&c<N&&mask[r][c])q.push(r*N+c)};
   while(q.length){
     const k=q.shift();if(done.has(k)||keep.has(k))continue;
     const r=Math.floor(k/N),c=k%N,p=grid[r][c];done.add(k);
+    if(box[r][c]>0){hitBox(k,hb);continue}
+    if(lock[r][c]){lock[r][c]=0;unl++;unlockedNow.add(k);continue}
     if(!p||!p.s||p.fired)continue;
     p.fired=true;fired[p.s]=1;stats.sp++;
     if(p.s==='h'){for(let i=0;i<N;i++)add(r,i);fx.push({t:'h',r,c,l:1})}
@@ -545,7 +625,12 @@ function blast(set,keep,noFloat){
     else if(p.s==='b'){const col=commonColor();for(let a=0;a<N;a++)for(let b=0;b<N;b++)if(grid[a][b]&&grid[a][b].c===col)add(a,b);fx.push({t:'b',r,c,l:1})}
   }
   let sx=0,sy=0,sn=0;
-  done.forEach(k=>{const r=Math.floor(k/N),c=k%N,p=grid[r][c];if(!p)return;grid[r][c]=null;dying.push(p);hitCell(r,c,p);sx+=c;sy+=r;sn++});
+  const cleared=[];
+  done.forEach(k=>{const r=Math.floor(k/N),c=k%N,p=grid[r][c];if(!p||p.c===-2||lock[r][c]||unlocked(k))return;grid[r][c]=null;dying.push(p);hitCell(r,c,p);sx+=c;sy+=r;sn++;cleared.push([r,c])});
+  if(unl)bgDirty=true;
+  for(const[r,c]of cleared)for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const R2=r+dr,C2=c+dc;if(R2>=0&&R2<N&&C2>=0&&C2<N&&box[R2][C2]>0)hitBox(R2*N+C2,hb)}
+  if(hb.size||unl){sfx('hammer');if(!inBonus)score+=unl*100}
+  unlockedNow.clear();
   keep.forEach(k=>{const r=Math.floor(k/N),c=k%N;if(jel[r][c]>0){jel[r][c]--;hitJ++}});
   if(fired.h||fired.v)sfx('stripe');if(fired.w){sfx('wrap');shake()}if(fired.b){sfx('rainbow');shake()}
   if(hitJ)sfx('jelly');
@@ -561,7 +646,7 @@ function resolveRuns(runs,pref){
     gr.forEach(ru=>{ru.cells.forEach(([r,c])=>cells.set(r*N+c,[r,c]));if(ru.cells.length>max){max=ru.cells.length;long=ru}if(ru.d==='h')h=true;else v=true});
     const sp=max>=5?'b':(h&&v)?'w':max===4?(long.d==='h'?'v':'h'):'';
     if(sp){
-      const free=k=>cells.has(k)&&!grid[Math.floor(k/N)][k%N].s;
+      const free=k=>cells.has(k)&&!grid[Math.floor(k/N)][k%N].s&&!lock[Math.floor(k/N)][k%N];
       let at=null;
       if(pref)for(const q of pref){const k=q.r*N+q.c;if(free(k)){at=k;break}}
       if(at===null&&sp==='w')for(const k of cells.keys())if(cnt[k]>1&&free(k)){at=k;break}
@@ -573,13 +658,15 @@ function resolveRuns(runs,pref){
   blast(clear,keep,true);
   sfx('pop',combo);
   for(const gr of Object.values(groups)){let sx=0,sy=0,n=0;const seen=new Set();gr.forEach(ru=>ru.cells.forEach(([r,c])=>{const k=r*N+c;if(!seen.has(k)){seen.add(k);sx+=c;sy+=r;n++}}));floatPts(sx/n+.5,sy/n+.5,n*60*combo)}
-  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus)score+=sp==='b'?400:200;stats.made++});
+  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus){score+=sp==='b'?400:200;if(spLeft>0)spLeft--}stats.made++});
   if(pend.length){sfx('make');vib(20)}
 }
 function comboSet(pa,pb,b,a){
+  if(pa.c===-2||pb.c===-2)return null;
   const A=pa.s,B=pb.s,set=new Set();
   const add=(r,c)=>{if(r>=0&&r<N&&c>=0&&c<N&&grid[r][c])set.add(r*N+c)};
   const all=fn=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&fn(grid[r][c]))set.add(r*N+c)};
+  const addArea=(r,c)=>{if(r>=0&&r<N&&c>=0&&c<N&&mask[r][c])set.add(r*N+c)};
   if(A==='b'||B==='b'){
     pa.fired=pa.s==='b';pb.fired=pb.s==='b';
     if(A==='b'&&B==='b'){all(()=>true);fx.push({t:'b',r:b.r,c:b.c,l:1},{t:'b',r:a.r,c:a.c,l:1})}
@@ -592,14 +679,14 @@ function comboSet(pa,pb,b,a){
   }
   if(A&&B){
     pa.fired=pb.fired=true;const r=b.r,c=b.c,st=x=>x==='h'||x==='v';
-    if(st(A)&&st(B)){for(let i=0;i<N;i++){add(r,i);add(i,c)}fx.push({t:'h',r,c,l:1},{t:'v',r,c,l:1})}
-    else if(A==='w'&&B==='w'){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)add(r+i,c+j);fx.push({t:'w',r,c,l:1})}
-    else for(let d=-1;d<=1;d++){for(let i=0;i<N;i++){add(r+d,i);add(i,c+d)}fx.push({t:'h',r:r+d,c,l:1},{t:'v',r,c:c+d,l:1})}
+    if(st(A)&&st(B)){for(let i=0;i<N;i++){addArea(r,i);addArea(i,c)}fx.push({t:'h',r,c,l:1},{t:'v',r,c,l:1})}
+    else if(A==='w'&&B==='w'){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)addArea(r+i,c+j);fx.push({t:'w',r,c,l:1})}
+    else for(let d=-1;d<=1;d++){for(let i=0;i<N;i++){addArea(r+d,i);addArea(i,c+d)}fx.push({t:'h',r:r+d,c,l:1},{t:'v',r,c:c+d,l:1})}
     add(a.r,a.c);add(b.r,b.c);return set;
   }
   return null;
 }
-async function after(){ui();await settle();gravity();await settle()}
+async function after(){ui();await settle();gravity();await settle();for(let i=0;i<6&&collectIng();i++){ui();await settle();gravity();await settle()}}
 async function cascade(){
   for(;;){const runs=findMatches();if(!runs.length)break;combo++;
     const w={3:'Sødt!',4:'Lækkert!',5:'Sukkersødt!',7:'Slikstorm!'}[combo];if(w)banner(w);if(combo===5){shake();vib(35)}
@@ -609,18 +696,19 @@ async function cascade(){
 async function reshuffle(){
   banner('Blander…');sfx('shuffle');await wait(500);
   const pos=[],ps=[];
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]){pos.push([r,c]);ps.push(grid[r][c])}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&!lock[r][c]){pos.push([r,c]);ps.push(grid[r][c])}
   for(let t=0;t<200;t++){
     for(let i=ps.length-1;i>0;i--){const j=ri(i+1);[ps[i],ps[j]]=[ps[j],ps[i]]}
     pos.forEach(([r,c],i)=>grid[r][c]=ps[i]);
     if(!findMatches().length&&findMove())break;
-    if(t===199){ps.forEach(p=>{if(!p.s)p.c=ri(nc)});t=0}
+    if(t===199){ps.forEach(p=>{if(!p.s&&p.c>=0)p.c=ri(nc)});t=0}
   }
   await settle();
 }
 async function trySwap(a,b){
   if(busy||ended)return;
   const pa=grid[a.r][a.c],pb=grid[b.r][b.c];if(!pa||!pb)return;
+  if(lock[a.r][a.c]||lock[b.r][b.c]){sfx('bad');sel=null;banner('Låst!');return}
   busy=true;sel=null;hint=null;lastAct=Date.now();sfx('swipe');
   grid[a.r][a.c]=pb;grid[b.r][b.c]=pa;await settle();
   combo=1;
@@ -636,7 +724,11 @@ async function trySwap(a,b){
   busy=false;lastAct=Date.now();ui();check();
 }
 const jellyLeft=()=>jel.reduce((s,row)=>s+row.filter(v=>v>0).length,0);
-function done(){if(cfg.type==='score')return score>=cfg.target;if(cfg.type==='collect')return Object.values(goal).every(v=>v<=0);return jellyLeft()===0}
+const boxLeft=()=>box.reduce((s,row)=>s+row.filter(v=>v>0).length,0);
+const jelLeftAny=()=>cfg&&cfg.goals&&cfg.goals.some(g=>g.k==='jelly')&&jellyLeft()>0;
+function goalLeft(g){switch(g.k){case'score':return Math.max(0,cfg.target-score);case'collect':return Object.values(goal||{}).reduce((a,v)=>a+Math.max(0,v),0);
+  case'jelly':return jellyLeft();case'box':return boxLeft();case'ing':return ingLeft;case'sp':return spLeft}return 0}
+function done(){return cfg.goals.every(g=>goalLeft(g)<=0)}
 async function check(){
   if(ended)return;
   if(done()){cfg.doneAt=cfg.moves-moves;cfg.preBonus=score;ended=true;busy=true;tool=null;await bonus();busy=false;win()}
@@ -651,7 +743,7 @@ async function bonus(){
   while(moves>0){
     const n=Math.min(moves,3),set=new Set();moves-=n;
     for(let i=0;i<n;i++){
-      const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0)cand.push([r,c])}
+      const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0&&!lock[r][c])cand.push([r,c])}
       score+=BONUS_PTS;
       if(!cand.length)continue;const[r,c]=cand[ri(cand.length)];grid[r][c].s=Math.random()<.5?'h':'v';set.add(r*N+c);floatPts(c+.5,r+.5,BONUS_PTS);
     }
@@ -670,11 +762,18 @@ function ui(){
   $('lv').textContent=L;$('mv').textContent=Math.max(0,moves);$('mvp').classList.toggle('low',moves<=5);
   $('sc').textContent=fmt(score);
   $('fill').style.width=Math.min(100,score/cfg.s3*100)+'%';
-  [['st1',cfg.s1],['st2',cfg.s2],['st3',cfg.s3]].forEach(([id,v],i)=>{const e=$(id);e.style.left=Math.min(100,v/cfg.s3*100)+'%';e.classList.toggle('on',i===0?done():done()&&score>=v)});
-  const gEl=$('goal');let gh;
-  if(cfg.type==='score')gh=`<span class="lbl">Nå</span><span class="it">${fmt(cfg.target)}</span>`;
-  else if(cfg.type==='collect')gh='<span class="lbl">Saml</span>'+Object.keys(goal).map(c=>`<span class="it"><img alt="" src="${icon(+c)}">${goal[c]>0?goal[c]:'✓'}</span>`).join('');
-  else{const j=jellyLeft();gh=`<span class="lbl">Fjern gelé</span><span class="it"><i class="jl"></i>${j>0?j:'✓'}</span>`}
+  [['st1',cfg.s1],['st2',cfg.s2],['st3',cfg.s3]].forEach(([id,v],i)=>{const e=$(id);e.style.left=Math.min(100,v/cfg.s3*100)+'%';e.classList.toggle('on',i===0?done():score>=v)});
+  const gEl=$('goal'),two=cfg.goals.length>1,ok=v=>v>0?v:'✓';
+  const LBL={score:'Nå',collect:'Saml',jelly:'Fjern gelé',box:'Knus kasser',ing:'Få kirsebær ned',sp:'Lav specialslik'};
+  let gh=`<span class="lbl">${two?'Mål':LBL[cfg.goals[0].k]}</span>`;
+  for(const g of cfg.goals){
+    if(g.k==='score')gh+=`<span class="it">${fmt(cfg.target)}</span>`;
+    else if(g.k==='collect')gh+=Object.keys(goal).map(c=>`<span class="it"><img alt="" src="${icon(+c)}">${ok(goal[c])}</span>`).join('');
+    else if(g.k==='jelly')gh+=`<span class="it"><i class="jl"></i>${ok(jellyLeft())}</span>`;
+    else if(g.k==='box')gh+=`<span class="it"><img alt="" src="${boxIcon()}">${ok(boxLeft())}</span>`;
+    else if(g.k==='ing')gh+=`<span class="it"><img alt="" src="${icon(-2)}">${ok(ingLeft)}</span>`;
+    else if(g.k==='sp')gh+=`<span class="it"><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${ok(spLeft)}</span>`;
+  }
   if(gEl._h!==gh){gEl.innerHTML=gh;gEl._h=gh}
 }
 let lastT=0,lastDraw=0,bgC=null,bgDirty=true,lastSel=null,need=true;
@@ -718,7 +817,9 @@ function buildBg(){
     if(!mask[r][c])continue;
     rr(k,c*S+1.5,r*S+1.5,S-3,S-3,S*.2);k.fillStyle=(r+c)%2?'rgba(255,255,255,.13)':'rgba(255,255,255,.22)';k.fill();
     if(jel[r][c]){rr(k,c*S+3,r*S+3,S-6,S-6,S*.18);k.fillStyle=jel[r][c]>1?'rgba(255,70,180,.85)':'rgba(255,130,205,.6)';k.fill();k.lineWidth=2;k.strokeStyle='rgba(255,255,255,.5)';k.stroke()}
+    if(box[r]&&box[r][c]>0)drawBox(k,c*S,r*S,S,box[r][c]);
   }
+  if(cfg&&cfg.ing)for(let c=0;c<N;c++){const r=exitRow(c);if(r<0)continue;const x=c*S+S/2,y=r*S+S*.93;k.fillStyle='rgba(255,255,255,.75)';k.beginPath();k.moveTo(x-S*.14,y-S*.08);k.lineTo(x+S*.14,y-S*.08);k.lineTo(x,y+S*.04);k.closePath();k.fill()}
   bgDirty=false;
 }
 function draw(){
@@ -728,7 +829,7 @@ function draw(){
   if(sel){rr(g,sel.c*S+2,sel.r*S+2,S-4,S-4,S*.2);g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}
   g.save();g.beginPath();g.rect(0,0,W,W);g.clip();
   const pulse=1+.08*Math.sin(Date.now()/150);
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(!p||p.y<-1)continue;const h=hint&&hint.some(q=>q.r===r&&q.c===c);drawP(p,(h?pulse:1)*p.sc)}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(!p||p.y<-1)continue;const h=hint&&hint.some(q=>q.r===r&&q.c===c);drawP(p,(h?pulse:1)*p.sc);if(lock[r]&&lock[r][c])drawLock(g,c*S,r*S,S)}
   for(const d of dying){g.globalAlpha=Math.max(0,d.sc);drawP(d,1+(1-d.sc)*.4)}g.globalAlpha=1;
   for(const f of fx){
     g.fillStyle=`rgba(255,255,255,${f.l*.85})`;
@@ -832,9 +933,16 @@ function win(){
   endScreen();ui();
 }
 function missing(){
-  if(cfg.type==='score')return`<p>Du manglede ${fmt(Math.max(0,cfg.target-score))} point.</p>`;
-  if(cfg.type==='collect')return`<p>Du manglede:</p><div class="miss">${Object.keys(goal).filter(c=>goal[c]>0).map(c=>`<span><img alt="" src="${icon(+c)}">${goal[c]}</span>`).join('')}</div>`;
-  return`<p>Du manglede ${jellyLeft()} gelé.</p>`;
+  const it=[];
+  for(const g of cfg.goals){const v=goalLeft(g);if(v<=0)continue;
+    if(g.k==='score')return`<p>Du manglede ${fmt(v)} point.</p>`;
+    if(g.k==='collect')Object.keys(goal).filter(c=>goal[c]>0).forEach(c=>it.push(`<span><img alt="" src="${icon(+c)}">${goal[c]}</span>`));
+    if(g.k==='jelly')it.push(`<span><i class="jl"></i>${v}</span>`);
+    if(g.k==='box')it.push(`<span><img alt="" src="${boxIcon()}">${v}</span>`);
+    if(g.k==='ing')it.push(`<span><img alt="" src="${icon(-2)}">${v}</span>`);
+    if(g.k==='sp')it.push(`<span><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${v}</span>`);
+  }
+  return`<p>Du manglede:</p><div class="miss">${it.join('')}</div>`;
 }
 function lose(){
   sfx('lose');vib(80);
@@ -925,7 +1033,7 @@ $('boost').addEventListener('click',async e=>{
   if(!save.inv[k]){shop();return}
   if(k==='hammer'){tool=tool==='hammer'?null:'hammer';sel=null;if(tool)banner('Tryk på et slik');renderBoost();return}
   if(tipKey==='boost')hideTip(false);
-  const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0)cand.push(p)}
+  const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0&&!lock[r][c])cand.push(p)}
   if((k==='stripe'||k==='bomb')&&!cand.length){banner('Ikke muligt nu');return}
   tool=null;busy=true;save.inv[k]--;persist();renderBoost();lastAct=Date.now();hint=null;vib(20);
   if(k==='shuffle'){await reshuffle();combo=1;await cascade()}
@@ -998,9 +1106,10 @@ function gift(){
 function start(n){
   if(save.last!==n){save.last=n;try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}}
   endScreen=null;bonusPts=0;inBonus=false;floats=[];if(tipOn){tipEl.hidden=true;tipOn=false;tipKey=null;if(tipHl){tipHl.classList.remove('hl');tipHl=null}}
-  L=n;cfg=makeLevel(n);nc=cfg.nc;mask=cfg.mask;jel=cfg.jel.map(r=>r.slice());
+  L=n;cfg=makeLevel(n);nc=cfg.nc;mask=cfg.mask;jel=cfg.jel.map(r=>r.slice());box=cfg.box.map(r=>r.slice());lock=cfg.lock.map(r=>r.slice());
+  ingLeft=cfg.ing||0;ingSpawn=0;spLeft=cfg.sp||0;
   moves=cfg.moves;score=0;ended=false;busy=false;sel=null;hint=null;parts=[];fx=[];dying=[];combo=1;
-  goal=cfg.type==='collect'?{...cfg.items}:null;tool=null;bgDirty=need=true;
+  goal=cfg.items?{...cfg.items}:null;tool=null;bgDirty=need=true;
   if(cfg.pre){rnd=rng(n*101+7);fill();applyPreset(cfg.pre);rnd=Math.random}else fill();
   close();ui();renderBoost();lastAct=Date.now();
   if(cfg.tut&&TUT[cfg.tut]){
@@ -1011,8 +1120,8 @@ function start(n){
 
 /* ---------- input: swipe eller tryk-tryk ---------- */
 let down=null;
-const cellAt=e=>{const b=cvs.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);return r>=0&&r<N&&c>=0&&c<N&&grid[r][c]?{r,c}:null};
-cvs.addEventListener('pointerdown',e=>{if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;const p=cellAt(e);if(!p)return;if(tool==='hammer'){useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+const cellAt=(e,any)=>{const b=cvs.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);return r>=0&&r<N&&c>=0&&c<N&&(grid[r][c]||any&&box[r][c]>0)?{r,c}:null};
+cvs.addEventListener('pointerdown',e=>{if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;const p=cellAt(e,tool==='hammer');if(!p)return;if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c===-2){banner('Ikke muligt nu');return}useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cs=cvs.getBoundingClientRect().width/N;
   if(Math.hypot(dx,dy)<cs*.35)return;
