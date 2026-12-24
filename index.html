@@ -159,6 +159,20 @@ button:active{transform:translateY(2px);box-shadow:none}
 .pbs button.on{background:var(--acc);color:#fff;box-shadow:0 3px 0 #a3003a}
 .pbs button:disabled{opacity:.5}
 .pbs small{font-size:11px;opacity:.85}
+.fam{display:flex;flex-direction:column;gap:8px;text-align:left}
+.fam input{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:14px;border:2px solid light-dark(#f19bb8,#4a3550);padding:0 12px;background:light-dark(#fff8fb,#1d1220);color:var(--ink);user-select:text;-webkit-user-select:text}
+.fam label{font-size:14px;font-weight:600}
+.fam .note{font-size:13px;opacity:.75;margin:0}
+.fam .err{color:#d6003a;font-size:14px;min-height:1.2em;margin:0}
+.fam .code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;margin:0}
+.lb{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow-y:auto}
+.lr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 10px;border-radius:14px;background:light-dark(#fff0f5,#3a2640)}
+.lr.me{box-shadow:inset 0 0 0 2px var(--acc)}
+.lr .rk{font-weight:700;font-size:18px;text-align:center;grid-row:span 2}.lr .rk svg{width:24px;height:24px;fill:var(--gold)}
+.lr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .dig{font-size:11px;background:var(--acc);color:#fff;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.lr .dt{grid-column:2/4;font-size:12px;opacity:.8;display:flex;flex-wrap:wrap;gap:2px 10px}
+.lr .rm{grid-row:1;grid-column:3;min-height:34px;padding:0 10px;font-size:13px}
 @media(max-width:360px){.boost button{font-size:10.5px;overflow-wrap:anywhere}.boost{gap:4px}.foot{gap:5px}.foot .sc small{display:none}.foot button{padding:0 11px}.coin{padding:0 9px}.iconbtn{width:40px}}
 @media(prefers-reduced-motion:reduce){.mimi svg,.mimi .eo,.mimi.calm svg,.mimi.happy svg,.mimi.cheer svg,.mimi.worried svg,.conf i{animation:none!important}.conf{display:none}.stars svg.on{animation:none}#fill{transition:none}.hl{animation:none;box-shadow:0 0 0 4px var(--gold)}}
 </style>
@@ -185,6 +199,13 @@ button:active{transform:translateY(2px);box-shadow:none}
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
 <script>
 {
+/* ===================== FAMILIE-RANGLISTE =====================
+   Indsæt din Cloudflare Worker-adresse mellem anførselstegnene, fx:
+   const FAMILY_API_URL = "https://sukkerstorm-family.dit-navn.workers.dev";
+   Er den tom, virker spillet helt normalt – Familie-skærmen siger bare, at den ikke er klar.
+   Læg ALDRIG nøgler, tokens eller passwords her. */
+const FAMILY_API_URL = "";
+/* ============================================================= */
 const $=id=>document.getElementById(id);
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg>';
 const N=8,cvs=$('board'),g=cvs.getContext('2d'),wrap=$('wrap');
@@ -193,10 +214,19 @@ let W=320,S=40,dpr=1,sprites={},icons={};
 const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
 let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
-const VER='2.1';
-const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1,mus:1},tut:{},giftL:0,streak:0,streakFor:0,daily:{d:'',n:0,best:0,won:0,rw:0,cs:0},cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
+const VER='2.2';
+const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1,mus:1},tut:{},giftL:0,streak:0,streakFor:0,daily:{d:'',n:0,best:0,won:0,rw:0,cs:0},fam:null,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
+/* familie-data gemmes kun lokalt: ikke i backup-koden og ikke i Claude-gemningen */
+function normFam(x){
+  if(!x||typeof x!=='object')return null;
+  const nm=typeof x.name==='string'?x.name.replace(/\s+/g,' ').trim():'';
+  if(typeof x.code!=='string'||!/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(x.code)||typeof x.pid!=='string'||!/^[a-f0-9]{24}$/.test(x.pid)||typeof x.token!=='string'||!/^[a-f0-9]{64}$/.test(x.token)||!FAM_NAME.test(nm))return null;
+  const ls=x.ls&&typeof x.ls==='object'?{l:Math.max(0,Math.floor(+x.ls.l)||0),s:Math.max(0,Math.floor(+x.ls.s)||0),n:typeof x.ls.n==='string'?x.ls.n.slice(0,16):''}:{l:0,s:0,n:''};
+  return{code:x.code,pid:x.pid,token:x.token,admin:typeof x.admin==='string'&&/^[a-f0-9]{64}$/.test(x.admin)?x.admin:'',name:nm,ls,at:Math.max(0,Math.floor(+x.at)||0)};
+}
+const FAM_NAME=/^[A-Za-z0-9ÆØÅæøåÄÖÜäöüß \-]{2,16}$/;
 function normDaily(x){const o={d:'',n:0,best:0,won:0,rw:0,cs:0};if(!x||typeof x!=='object'||typeof x.d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.d))return o;
   o.d=x.d;o.n=Math.max(0,Math.min(3,Math.floor(+x.n)||0));o.best=Math.max(0,Math.min(1e9,Math.floor(+x.best)||0));o.won=x.won?1:0;o.rw=x.rw?1:0;o.cs=x.cs?1:0;return o}
 const optOf=x=>{const snd=x&&x.snd?1:0;return{snd,vib:x&&x.vib?1:0,mus:x&&x.mus!==undefined?(x.mus?1:0):snd}};
@@ -204,7 +234,7 @@ function normSt(x){const o={won:0,candy:0,made:0,best:0};if(x&&typeof x==='objec
 function normDm(x){const o={d:'',k:[],v:[],p:[],g:[]};if(!x||typeof x!=='object'||typeof x.d!=='string'||!Array.isArray(x.k)||x.k.length!==3)return o;
   if(!x.k.every(k=>typeof k==='string'&&/^[a-z]{2,8}$/.test(k)))return o;o.d=x.d.slice(0,10);o.k=x.k.slice();
   for(const f of['v','p','g'])o[f]=[0,1,2].map(i=>Math.max(0,Math.min(1e6,Math.floor(+(Array.isArray(x[f])?x[f][i]:0))||0)));return o}
-function fixSave(){const d=DEF();const ro=save.opt&&typeof save.opt==='object'?save.opt:{};save.opt=Object.assign(d.opt,ro);save.opt.snd=save.opt.snd?1:0;save.opt.vib=save.opt.vib?1:0;save.opt.mus=ro.mus===undefined?save.opt.snd:(ro.mus?1:0);save.streak=Math.max(0,Math.min(3,Math.floor(+save.streak)||0));save.streakFor=Math.max(0,Math.floor(+save.streakFor)||0);save.daily=normDaily(save.daily);if(!save.tut||typeof save.tut!=='object'||Array.isArray(save.tut))save.tut={};save.last=Math.max(0,Math.floor(+save.last)||0);save.giftL=save.giftL?1:0;save.cal=Math.max(0,Math.floor(+save.cal)||0);save.st=normSt(save.st);save.dm=normDm(save.dm);save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
+function fixSave(){const d=DEF();const ro=save.opt&&typeof save.opt==='object'?save.opt:{};save.opt=Object.assign(d.opt,ro);save.opt.snd=save.opt.snd?1:0;save.opt.vib=save.opt.vib?1:0;save.opt.mus=ro.mus===undefined?save.opt.snd:(ro.mus?1:0);save.streak=Math.max(0,Math.min(3,Math.floor(+save.streak)||0));save.streakFor=Math.max(0,Math.floor(+save.streakFor)||0);save.daily=normDaily(save.daily);save.fam=normFam(save.fam);if(!save.tut||typeof save.tut!=='object'||Array.isArray(save.tut))save.tut={};save.last=Math.max(0,Math.floor(+save.last)||0);save.giftL=save.giftL?1:0;save.cal=Math.max(0,Math.floor(+save.cal)||0);save.st=normSt(save.st);save.dm=normDm(save.dm);save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
 const THEMES={berry:{n:'Hindbær',p:0,bg:'#ffd3e2',dk:'#1d1220',tray:'#1d5866'},mint:{n:'Mynte',p:300,bg:'#c6f1df',dk:'#0f241f',tray:'#8a2d5f'},sky:{n:'Himmel',p:500,bg:'#cfe5ff',dk:'#0e1a2e',tray:'#d94a32'},sun:{n:'Solnedgang',p:800,bg:'#ffdcae',dk:'#2a160c',tray:'#3b2c80'},night:{n:'Stjernenat',p:1200,bg:'#d9d4ff',dk:'#120f26',tray:'#0b0a18'},gold:{n:'Guldæske',p:2000,bg:'#fff0a8',dk:'#221c08',tray:'#16161e'}};
 const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
 const SKINS={classic:{n:'Klassisk',d:'Det almindelige blanke slik',p:0},gem:{n:'Ædelsten',d:'Slibede sten med glimt',p:400},pastel:{n:'Pastel',d:'Bløde, lyse farver',p:600},neon:{n:'Neon',d:'Selvlysende slik i mørket',p:1000}};
@@ -265,7 +295,7 @@ async function cloudLoad(){
     const ds=(d&&d.stars)||{};
     if(!d||save.at>(+d.at||0)||save.max>(+d.max||1)||Object.keys(save.stars).some(k=>save.stars[k]>(+ds[k]||0)))cloudSave();
   }catch(e){cloudRef=cloudRef||null}
-  finally{cloudDone=true;fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
+  finally{setTimeout(()=>famSync(false),1200);if(famPrefill&&!save.fam)setTimeout(()=>{if(!modal.classList.contains('open')&&!tipOn)famUI()},1600);cloudDone=true;fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
 }
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const FAST=!!window.__SSFAST;
@@ -1063,6 +1093,121 @@ function dailyEnd(won){
   endScreen();ui();
 }
 
+/* ---------- familie-rangliste ---------- */
+const FAM_URL=String((window.__SSTEST&&window.__FAMAPI)||FAMILY_API_URL||'').trim().replace(/\/+$/,'');
+let famPrefill='';{const m=/familie=([A-Za-z0-9 -]{8,12})/i.exec(decodeURIComponent(location.hash||''));if(m)famPrefill=m[1].toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^(.{4})(.{4}).*$/,'$1-$2')}
+let famTab='all',famData=null,famErr='',famView=null,famBusy=false;
+const FERR={not_ready:'Familie-ranglisten er ikke sat op endnu.',offline:'Ingen forbindelse lige nu. Prøv igen senere.',bad_code:'Den familie-kode findes ikke. Tjek koden.',
+  bad_name:'Navnet skal være 2–16 tegn: bogstaver, tal, mellemrum eller bindestreg.',full:'Familien er fuld (højst 30 spillere).',unauthorized:'Telefonen er ikke længere med i familien. Join igen med koden.',
+  server:'Serveren har en fejl. Prøv igen senere.',no_database:'Serveren mangler sin database. Se opsætningsguiden.'};
+const ferr=e=>FERR[e]||'Noget gik galt. Prøv igen.';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const CROWN='<svg viewBox="0 0 24 24" aria-label="Nummer 1"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+function famSaveLocal(){try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}}
+async function famApi(path,body){
+  if(!FAM_URL)throw{e:'not_ready'};
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+  try{const r=await fetch(FAM_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!j||!j.ok)throw{e:(j&&j.error)||'offline'};return j}
+  catch(x){throw x&&x.e?x:{e:'offline'}}finally{clearTimeout(t)}
+}
+async function famSync(force){
+  if(FAST||!save.fam||!FAM_URL)return false;
+  const f=save.fam,cur={l:save.max,s:totalStars(),n:f.name};
+  if(!force&&f.ls.l===cur.l&&f.ls.s===cur.s&&f.ls.n===cur.n)return true;
+  try{await famApi('/api/family/sync',{code:f.code,playerId:f.pid,token:f.token,level:cur.l,stars:cur.s});if(save.fam===f){f.ls=cur;f.at=Date.now();famSaveLocal()}return true}
+  catch(x){return false}
+}
+function relDay(ms){if(!ms)return'';const d=Math.floor((new Date(today()).getTime()-new Date(dayOf(new Date(ms))).getTime())/864e5);return d<=0?'i dag':d===1?'i går':`for ${d} dage siden`}
+function famRows(){
+  const me=save.fam.pid,ps=(famData.players||[]).slice();
+  ps.sort(famTab==='week'?(a,b)=>b.week-a.week||b.level-a.level||b.stars-a.stars:(a,b)=>b.level-a.level||b.stars-a.stars||a.name.localeCompare(b.name,'da'));
+  return ps.map((p,i)=>`<div class="lr${p.id===me?' me':''}"><div class="rk">${i===0?CROWN:i+1}</div><div class="nm">${esc(p.name)}${p.id===me?'<span class="dig">Dig</span>':''}</div>
+    ${save.fam.admin&&p.id!==me?`<button class="rm" data-a="f-rmask" data-id="${esc(p.id)}" data-nm="${esc(p.name)}" aria-label="Fjern ${esc(p.name)}">Fjern</button>`:'<span></span>'}
+    <div class="dt"><span>Bane ${p.level}</span><span>★ ${fmt(p.stars)}</span><span>Ugen +${fmt(p.week)}</span><span>${relDay(p.last)}</span></div></div>`).join('');
+}
+function famUI(view){
+  famView=view||null;
+  const err=`<p class="err" id="ferr" role="alert">${esc(famErr)}</p>`;famErr='';
+  if(!FAM_URL){open(`<h2>Familie</h2>${mimiBig('calm')}<p>Familie-ranglisten er ikke sat op endnu.</p><p class="note" style="text-align:center">Spillet virker helt normalt uden den.</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);return}
+  if(!save.fam){
+    open(`<h2>Familie</h2><div class="fam"><p>Lav en lille rangliste med familien. Én opretter familien og deler koden, resten joiner med koden.</p>
+    <label for="fname">Dit kaldenavn</label><input id="fname" maxlength="16" autocomplete="nickname" value="${esc(famView&&famView.name||'')}" placeholder="Fx Mormor">
+    <div class="btns"><button class="main" data-a="f-create">Opret familie</button></div>
+    <label for="fcode">Familie-kode</label><input id="fcode" maxlength="11" autocomplete="off" autocapitalize="characters" value="${esc(famPrefill)}" placeholder="XXXX-XXXX">
+    <div class="btns"><button class="main" data-a="f-join">Join</button></div>${err}
+    <p class="note">Kun navn, bane, stjerner og sidst spillet deles med familien. Ingen email, adgangskode eller lokation.</p>
+    <p class="note">Mister telefonen familien, kan du joine igen med koden. Så kommer du på listen igen, og den, der oprettede familien, kan fjerne den gamle række.</p></div>
+    <div class="btns"><button data-a="levels">Baner</button><button data-a="close">Luk</button></div>`);
+    card.dataset.view='fam';return;
+  }
+  const f=save.fam,ps=famData&&famData.players||[],tot=ps.reduce((a,p)=>a+p.stars,0),gone=famData&&!ps.some(p=>p.id===f.pid);
+  let body;
+  if(famView&&famView.c==='leave')body=`<p>Vil du forlade familien? Din række slettes fra ranglisten. Dine baner, stjerner og mønter på telefonen bliver ikke rørt.</p><div class="btns"><button data-a="f-cancel">Nej</button><button class="main" data-a="f-leave">Ja, forlad</button></div>`;
+  else if(famView&&famView.c==='rm')body=`<p>Fjern ${esc(famView.nm)} fra familien?</p><div class="btns"><button data-a="f-cancel">Nej</button><button class="main" data-a="f-rm" data-id="${esc(famView.id)}">Ja, fjern</button></div>`;
+  else if(famView&&famView.c==='ren')body=`<div class="fam"><label for="fren">Nyt kaldenavn</label><input id="fren" maxlength="16" value="${esc(f.name)}"><div class="btns"><button data-a="f-cancel">Annullér</button><button class="main" data-a="f-ren">Gem navn</button></div></div>`;
+  else body=`${gone?`<p>Du er ikke længere på familiens liste.</p><div class="btns"><button class="main" data-a="f-rejoin">Join igen</button></div>`:''}
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${famTab==='all'}" class="${famTab==='all'?'cur':''}" data-a="f-all">Alle</button><button role="tab" aria-selected="${famTab==='week'}" class="${famTab==='week'?'cur':''}" data-a="f-week">Ugen</button></div>
+    <div class="lb" aria-live="polite">${famData?famRows():`<p class="note" style="text-align:center">${famBusy?'Henter ranglisten…':''}</p>`}</div>
+    <div class="btns"><button data-a="f-refresh">Opdatér</button><button data-a="f-renask">Skift navn</button><button data-a="f-leaveask">Forlad familie og slet mine data</button></div>`;
+  open(`<h2>Familie</h2><div class="fam"><p class="note" style="text-align:center">Familie-kode</p><p class="code">${esc(f.code)}</p>
+    <div class="btns"><button data-a="f-copy">Kopiér</button><button data-a="f-share">Del</button></div>
+    ${famData?`<p style="text-align:center;margin:0">${ps.length} spillere · ★ ${fmt(tot)} i alt</p>`:''}${err}${body}</div>
+    <div class="btns"><button data-a="levels">Baner</button><button data-a="close">Luk</button></div>`);
+  card.dataset.view='fam';
+}
+async function famLoad(){
+  if(!save.fam||!FAM_URL)return;famBusy=true;
+  await famSync(false);
+  try{famData=await famApi('/api/family/leaderboard',{code:save.fam.code})}catch(x){famErr=ferr(x.e)}
+  famBusy=false;if(modal.classList.contains('open')&&card.dataset.view==='fam'&&!famView)famUI();
+}
+async function famAction(a,b){
+  const shown=()=>modal.classList.contains('open')&&card.dataset.view==='fam';
+  const msg=t=>{const e=$('ferr');if(e)e.textContent=t};
+  if(a==='f-create'||a==='f-join'){
+    if(famBusy)return;const nm=($('fname').value||'').replace(/\s+/g,' ').trim(),code=($('fcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!FAM_NAME.test(nm)){msg(ferr('bad_name'));return}
+    if(a==='f-join'&&code.length!==8){msg(ferr('bad_code'));return}
+    famBusy=true;msg('…');
+    try{
+      const j=a==='f-create'?await famApi('/api/family/create',{name:nm,level:save.max,stars:totalStars()}):await famApi('/api/family/join',{code,name:nm,level:save.max,stars:totalStars()});
+      save.fam=normFam({code:j.code,pid:j.playerId,token:j.token,admin:j.adminToken||'',name:j.name,ls:{l:save.max,s:totalStars(),n:j.name},at:Date.now()});famSaveLocal();famData=null;famPrefill='';
+      if(save.fam){sfx('coin');famUI();famLoad()}
+    }catch(x){msg(ferr(x.e))}
+    famBusy=false;return;
+  }
+  if(!save.fam)return;const f=save.fam;
+  if(a==='f-all'||a==='f-week'){famTab=a==='f-all'?'all':'week';famUI();return}
+  if(a==='f-refresh'){famData=null;famBusy=true;famUI();famLoad();return}
+  if(a==='f-copy'||a==='f-share'){
+    const link=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?' '+location.origin+location.pathname+'#familie='+f.code:'';
+    const txt=(lang==='de'?'Tritt unserer Sukkerstorm-Familie bei mit dem Code ':'Join vores Sukkerstorm-familie med koden ')+f.code+'.'+link;
+    if(a==='f-share'&&navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(a==='f-copy'?f.code:txt);msg(a==='f-copy'?'Koden er kopieret.':'Teksten er kopieret – sæt den ind i en besked.')}catch(e){msg(txt)}
+    return;
+  }
+  if(a==='f-renask'){famUI({c:'ren'});return}
+  if(a==='f-leaveask'){famUI({c:'leave'});return}
+  if(a==='f-rmask'){famUI({c:'rm',id:b.dataset.id,nm:b.dataset.nm});return}
+  if(a==='f-cancel'){famUI();return}
+  if(a==='f-ren'){
+    const nm=($('fren').value||'').replace(/\s+/g,' ').trim();if(!FAM_NAME.test(nm)){msg(ferr('bad_name'));return}
+    try{await famApi('/api/family/rename',{code:f.code,playerId:f.pid,token:f.token,name:nm});f.name=nm;f.ls.n=nm;famSaveLocal();famData=null;famUI();famLoad()}catch(x){msg(ferr(x.e))}
+    return;
+  }
+  if(a==='f-leave'){
+    try{await famApi('/api/family/leave',{code:f.code,playerId:f.pid,token:f.token})}catch(x){if(x.e!=='unauthorized'&&x.e!=='bad_code'){msg(ferr(x.e));return}}
+    save.fam=null;famData=null;famSaveLocal();famUI();return;
+  }
+  if(a==='f-rm'){
+    try{await famApi('/api/family/admin/remove',{code:f.code,adminToken:f.admin,playerId:b.dataset.id});famData=null;famUI();famLoad()}catch(x){famErr=ferr(x.e);famUI()}
+    return;
+  }
+  if(a==='f-rejoin'){famPrefill=f.code;const nm=f.name;save.fam=null;famData=null;famSaveLocal();famUI({name:nm});return}
+}
+
 /* ---------- skærme ---------- */
 
 /* ---------- sprog: dansk / tysk ---------- */
@@ -1072,7 +1217,11 @@ const DE_EX={'Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Bu
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
 'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
 'Lækkert!':'Lecker!','Sukkersødt!':'Zuckersüß!','Blander…':'Mische…','Tryk på et slik':'Tippe auf ein Bonbon','Striber!':'Streifen!','Regnbuekugle!':'Regenbogenkugel!','Indsæt kode her':'Code hier einfügen','Butik ':'Shop',
-'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich','Sukkerstorm!':'Zuckersturm!','Musik':'Musik','Effekter':'Effekte','Lyde fra spillet':'Geräusche im Spiel','Dag':'Tag','Hurra!':'Hurra!','Du kan godt!':'Du schaffst das!','Tæt på!':'Knapp vorbei!',
+'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich','Sukkerstorm!':'Zuckersturm!','Familie':'Familie','Opret familie':'Familie gründen','Join':'Beitreten','Dit kaldenavn':'Dein Spitzname','Familie-kode':'Familiencode','Fx Mormor':'Z. B. Oma',
+'Kopiér':'Kopieren','Del':'Teilen','Alle':'Alle','Ugen':'Woche','Dig':'Du','Opdatér':'Aktualisieren','Skift navn':'Namen ändern','Forlad familie og slet mine data':'Familie verlassen und meine Daten löschen',
+'Nej':'Nein','Ja, forlad':'Ja, verlassen','Ja, fjern':'Ja, entfernen','Fjern':'Entfernen','Nyt kaldenavn':'Neuer Spitzname','Annullér':'Abbrechen','Gem navn':'Namen speichern','Join igen':'Erneut beitreten',
+'i dag':'heute','i går':'gestern','Henter ranglisten…':'Rangliste wird geladen …','Koden er kopieret.':'Der Code wurde kopiert.','Teksten er kopieret – sæt den ind i en besked.':'Der Text wurde kopiert – füge ihn in eine Nachricht ein.',
+'Nummer 1':'Nummer 1','Du er ikke længere på familiens liste.':'Du stehst nicht mehr auf der Familienliste.','Spillet virker helt normalt uden den.':'Das Spiel funktioniert auch ohne sie ganz normal.','Musik':'Musik','Effekter':'Effekte','Lyde fra spillet':'Geräusche im Spiel','Dag':'Tag','Hurra!':'Hurra!','Du kan godt!':'Du schaffst das!','Tæt på!':'Knapp vorbei!',
 'Streak-bonus!':'Serienbonus!','Højst 2 boostere':'Höchstens 2 Booster','Sejrsstreak':'Siegesserie','Dagens udfordring':'Tägliche Herausforderung','Dagens udfordring ✓':'Tägliche Herausforderung ✓',
 'Dagens udfordring (fra bane 16)':'Tägliche Herausforderung (ab Level 16)','Åbner ved bane 16.':'Öffnet bei Level 16.','Start':'Start','Klaret i dag!':'Heute geschafft!','Belønning hentet i dag':'Belohnung heute abgeholt',
 'Dagens udfordring klaret!':'Tägliche Herausforderung geschafft!','Ikke klaret':'Nicht geschafft','Trøstepræmie':'Trostpreis','Køb i Butik':'Im Shop kaufen','Tag med ind i banen (højst 2)':'Mit ins Level nehmen (höchstens 2)',
@@ -1118,9 +1267,17 @@ const DE_PH=[
 ['Slik i lakridslås kan ikke flyttes. Lav et match med dem for at åbne låsen.','Bonbons im Lakritzschloss lassen sich nicht bewegen. Mache ein Match mit ihnen, um das Schloss zu öffnen.'],
 ['Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.','Bring die Kirschen hinunter zu den Pfeilen. Räume die Bonbons darunter ab.'],
 ['Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L/T-Form oder 5 in einer Reihe.'],
-['Nye missioner hver dag ved midnat.','Neue Missionen jeden Tag um Mitternacht.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
+['Nye missioner hver dag ved midnat.','Neue Missionen jeden Tag um Mitternacht.'],
+['Familie-ranglisten er ikke sat op endnu.','Die Familien-Rangliste ist noch nicht eingerichtet.'],['Ingen forbindelse lige nu. Prøv igen senere.','Gerade keine Verbindung. Versuche es später noch einmal.'],
+['Den familie-kode findes ikke. Tjek koden.','Diesen Familiencode gibt es nicht. Prüfe den Code.'],['Navnet skal være 2–16 tegn: bogstaver, tal, mellemrum eller bindestreg.','Der Name muss 2–16 Zeichen haben: Buchstaben, Zahlen, Leerzeichen oder Bindestrich.'],
+['Familien er fuld (højst 30 spillere).','Die Familie ist voll (höchstens 30 Spieler).'],['Telefonen er ikke længere med i familien. Join igen med koden.','Dieses Handy ist nicht mehr in der Familie. Tritt mit dem Code erneut bei.'],
+['Serveren har en fejl. Prøv igen senere.','Der Server hat einen Fehler. Versuche es später noch einmal.'],['Serveren mangler sin database. Se opsætningsguiden.','Dem Server fehlt die Datenbank. Siehe Einrichtungsanleitung.'],['Noget gik galt. Prøv igen.','Etwas ist schiefgelaufen. Versuche es noch einmal.'],
+['Lav en lille rangliste med familien. Én opretter familien og deler koden, resten joiner med koden.','Erstellt eine kleine Rangliste mit der Familie. Eine Person gründet die Familie und teilt den Code, die anderen treten mit dem Code bei.'],
+['Kun navn, bane, stjerner og sidst spillet deles med familien. Ingen email, adgangskode eller lokation.','Nur Name, Level, Sterne und zuletzt gespielt werden mit der Familie geteilt. Keine E-Mail, kein Passwort, kein Standort.'],
+['Mister telefonen familien, kan du joine igen med koden. Så kommer du på listen igen, og den, der oprettede familien, kan fjerne den gamle række.','Verliert das Handy die Familie, kannst du mit dem Code erneut beitreten. Dann stehst du wieder auf der Liste, und wer die Familie gegründet hat, kann die alte Zeile entfernen.'],
+['Vil du forlade familien? Din række slettes fra ranglisten. Dine baner, stjerner og mønter på telefonen bliver ikke rørt.','Möchtest du die Familie verlassen? Deine Zeile wird aus der Rangliste gelöscht. Deine Level, Sterne und Münzen auf dem Handy bleiben unberührt.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
 const deW=w=>DE_EX[w]||w;
-const DE_RX=[[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
+const DE_RX=[[/^for (\d+) dage siden$/g,'vor $1 Tagen'],[/^Ugen \+([\d.]+)$/g,'Woche +$1'],[/^(\d+) spillere · ★ ([\d.]+) i alt$/g,'$1 Spieler · ★ $2 insgesamt'],[/^Fjern (.+) fra familien\?$/g,'$1 aus der Familie entfernen?'],[/^Fjern (.+)$/g,'$1 entfernen'],[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
 [/^Forsøg tilbage: (\d+) af 3$/g,'Versuche übrig: $1 von 3'],[/^Bedste point i dag: ([\d.]+)$/g,'Beste Punkte heute: $1'],[/^Belønning: 100 mønter \+ 1 (.+)$/g,(m,a)=>'Belohnung: 100 Münzen + 1 '+deW(a)],
 [/^har (\d+)$/g,'hast $1'],[/^Sejrsstreak (\d)$/g,'Siegesserie $1'],[/^\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)$/g,(m,a)=>'+1 '+deW(a)],[/heraf Sukkerstorm-bonus ([\d.]+)/g,'davon Zuckersturm-Bonus $1'],[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
 [/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
@@ -1151,7 +1308,7 @@ trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
 document.documentElement.lang=lang;langBtn();trNode(document.body);
 $('bLang').onclick=()=>{setLang(lang==='de'?'da':'de');banner(lang==='de'?'Deutsch':'Dansk')};
 const modal=$('modal'),card=$('card');
-function open(html,big){card.innerHTML=html;card.classList.toggle('big',!!big);card.scrollTop=0;modal.classList.add('open')}
+function open(html,big){card.dataset.view='';card.innerHTML=html;card.classList.toggle('big',!!big);card.scrollTop=0;modal.classList.add('open')}
 function close(){modal.classList.remove('open');setTimeout(gift,350)}
 function stars(n){return'<div class="stars">'+[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'on':''}" style="animation-delay:${i*.2}s"`)).join('')+'</div>'}
 function win(){
@@ -1161,7 +1318,7 @@ function win(){
   let coins=10+st*10+(first?20:0)+(st===3&&prev<3?25:0),extra='';
   if(first&&L%5===0){const ks=Object.keys(BOOST),k=ks[ri(ks.length)];save.inv[k]++;extra=`<p>Skattekiste! Du fik en ekstra ${BOOST[k].n}.</p>`}
   save.coins+=coins;save.stars[L]=Math.max(prev,st);save.max=Math.max(save.max,L+1);save.st.won++;mis('win',1);persist();coinsUI();renderBoost();
-  sfx('win');setTimeout(()=>sfx('coin'),600);vib([30,50,30]);mimi('cheer','Hurra!',true);
+  sfx('win');setTimeout(()=>sfx('coin'),600);vib([30,50,30]);mimi('cheer','Hurra!',true);setTimeout(()=>famSync(false),1500);
   endScreen=()=>open(`${mimiBig('cheer')}<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point${bonusPts?`<br><small style="opacity:.7">heraf Sukkerstorm-bonus ${fmt(bonusPts)}</small>`:''}</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button></div><div class="btns"><button data-a="again">Spil igen</button><button class="main" data-pre="${L+1}">Næste bane</button></div>`);
   endScreen();ui();
 }
@@ -1200,7 +1357,7 @@ function levels(){
     pts.push([x,y+32]);y+=64;
   }
   const svg=`<svg viewBox="0 0 100 ${y}" preserveAspectRatio="none" style="height:${y}px"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(255,47,109,.35)" stroke-width="3" stroke-dasharray="2 5" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`;
-  open(`<h2>Baner</h2><div class="btns" style="align-items:center"><div class="tot">${STAR}${totalStars()}</div><button data-a="missions">Dagens missioner${misReady()?' ●':''}</button><button data-a="daily">${save.max<16?'Dagens udfordring (fra bane 16)':dailyNow().won?'Dagens udfordring ✓':'Dagens udfordring'}</button></div>
+  open(`<h2>Baner</h2><div class="btns" style="align-items:center"><div class="tot">${STAR}${totalStars()}</div><button data-a="missions">Dagens missioner${misReady()?' ●':''}</button><button data-a="fam">Familie</button><button data-a="daily">${save.max<16?'Dagens udfordring (fra bane 16)':dailyNow().won?'Dagens udfordring ✓':'Dagens udfordring'}</button></div>
   <div class="map" id="map">${svg}${h}</div>
   <div class="btns">${isDaily?'':`<button data-a="again">Genstart bane ${L}</button>`}<button data-a="how">Sådan spiller du</button><button data-a="close">Luk</button></div><p class="ver">Version ${VER} · ${sync}</p>`,true);
   const m=$('map'),c=$('mapcur');if(m&&c)m.scrollTop=Math.max(0,c.parentNode.offsetTop-m.clientHeight/2+32);
@@ -1268,6 +1425,8 @@ card.addEventListener('click',e=>{
   else if(a==='more'){if(save.coins<60||isDaily)return;if(cfg.prevStreak){save.streak=cfg.prevStreak;cfg.prevStreak=0}save.coins-=60;persist();mimi('calm');coinsUI();sfx('coin');moves+=5;ended=false;endScreen=null;close();ui()}
   else if(a==='levels')levels();
   else if(a==='daily')dailyUI();
+  else if(a&&a.startsWith('f-')){famAction(a,b);return}
+  else if(a==='fam'){famData=null;famUI();famLoad()}
   else if(a==='dstart')dailyStart();
   else if(a==='missions')missionsUI();
   else if(a==='mapall'){mapAll=true;levels()}
@@ -1278,7 +1437,7 @@ card.addEventListener('click',e=>{
   else if(a==='backup')backup();
   else if(a==='copy'){const t=$('bcode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>$('bmsg').textContent='Kopieret! Gem den fx i Noter.',()=>$('bmsg').textContent='Markér teksten og kopiér den selv.')}catch(_){$('bmsg').textContent='Markér teksten og kopiér den selv.'}}
   else if(a==='restore'){const d=readCode($('bin').value);if(!d){$('bmsg2').textContent='Koden virker ikke – tjek at du har det hele med.';return}
-    save=Object.assign(DEF(),d);fixSave();sprites={};icons={};const tg=save.last>=1&&save.last<=save.max?save.last:save.max;save.at=Date.now();persist();applyTheme();coinsUI();start(tg);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${tg} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
+    const keepFam=save.fam;save=Object.assign(DEF(),d);save.fam=keepFam;fixSave();sprites={};icons={};const tg=save.last>=1&&save.last<=save.max?save.last:save.max;save.at=Date.now();persist();applyTheme();coinsUI();start(tg);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${tg} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
   else if(b.dataset.lang){setLang(b.dataset.lang);if(b.dataset.from==='set')settings();else levels()}
   else if(b.dataset.tab)shop(b.dataset.tab);
   else if(a==='bag')openBag();
@@ -1291,7 +1450,7 @@ function settings(){
   open(`<h2>Indstillinger</h2><div class="set"><div class="row"><div>Musik</div>${tg('mus',save.opt.mus)}</div><div class="row"><div>Effekter<small>Lyde fra spillet</small></div>${tg('snd',save.opt.snd)}</div><div class="row"><div>Vibration<small>Virker ikke på alle telefoner</small></div>${tg('vib',save.opt.vib)}</div>
   <div class="row"><div>Sprog</div><button data-lang="da" data-from="set" class="${lang==='da'?'on':''}">Dansk</button><button data-lang="de" data-from="set" class="${lang==='de'?'on':''}">Deutsch</button></div></div>
   <h3 style="margin:6px 0 0;text-align:left">Statistik</h3><div class="set">${statsHtml()}</div>
-  <div class="btns"><button data-a="how">Sådan spiller du</button><button data-a="missions">Dagens missioner</button><button data-a="backup">Backup</button></div><p class="ver">Version ${VER}</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+  <div class="btns"><button data-a="how">Sådan spiller du</button><button data-a="missions">Dagens missioner</button><button data-a="fam">Familie</button><button data-a="backup">Backup</button></div><p class="ver">Version ${VER}</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
 }
 function howTo(){
   const im=p=>`<img alt="" src="${spr(p).toDataURL()}">`;
@@ -1479,7 +1638,7 @@ fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden'){flushSave();musicStop()}else musicStart()});
 window.addEventListener('pagehide',flushSave);
 if(!FAST)setInterval(gift,20000);
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
