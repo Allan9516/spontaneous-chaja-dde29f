@@ -105,6 +105,7 @@ button:active{transform:translateY(2px);box-shadow:none}
   <div class="boost" id="boost"></div>
   <div class="foot">
     <div class="sc"><small>Point</small><span id="sc">0</span></div>
+    <button id="bLang" aria-label="Sprog / Sprache" style="padding:0 12px;font-weight:700">DE</button>
     <button class="coin" id="bShop" aria-label="Butik"><i class="ci"></i><span id="co">0</span></button>
     <button class="main" id="bLevels">Baner</button>
   </div>
@@ -556,10 +557,12 @@ function trNode(n){
   if(n.tagName==='TEXTAREA')return;
   for(const c of n.childNodes)trNode(c);
 }
-function setLang(l){lang=l==='de'?'de':'da';try{localStorage.setItem('ss-lang',lang)}catch(e){}document.documentElement.lang=lang;trNode(document.body)}
+function langBtn(){const b=$('bLang');if(b)b.textContent=lang==='de'?'DA':'DE'}
+function setLang(l){lang=l==='de'?'de':'da';try{localStorage.setItem('ss-lang',lang)}catch(e){}document.documentElement.lang=lang;langBtn();trNode(document.body)}
 const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
-document.documentElement.lang=lang;trNode(document.body);
+document.documentElement.lang=lang;langBtn();trNode(document.body);
+$('bLang').onclick=()=>{setLang(lang==='de'?'da':'de');banner(lang==='de'?'Deutsch':'Dansk')};
 const modal=$('modal'),card=$('card');
 function open(html){card.innerHTML=html;modal.classList.add('open')}
 function close(){modal.classList.remove('open')}
