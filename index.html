@@ -377,7 +377,7 @@ function vib(p){if(FAST||!save.opt.vib)return;try{navigator.vibrate&&navigator.v
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function shake(){if(FAST||reduced())return;try{wrap.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(3px,-2px)'},{transform:'translate(-2px,-1px)'},{transform:'translate(0,0)'}],{duration:240})}catch(e){}}
 let floats=[];
-function floatPts(x,y,v){if(FAST||v<=0)return;floats.push({x,y,t:'+'+fmt(Math.round(v)),l:1})}
+function floatPts(x,y,v){if(window.__SSTEST&&v>0)(window.__floatLog=window.__floatLog||[]).push(Math.round(v));if(FAST||v<=0)return;floats.push({x,y,t:'+'+fmt(Math.round(v)),l:1})}
 
 
 function rr(k,x,y,w,h,r){k.beginPath();k.moveTo(x+r,y);k.arcTo(x+w,y,x+w,y+h,r);k.arcTo(x+w,y+h,x,y+h,r);k.arcTo(x,y+h,x,y,r);k.arcTo(x,y,x+w,y,r);k.closePath()}
@@ -527,7 +527,7 @@ function typeOf(n){
 const RATE={pts:{5:750,6:480},col:{5:2.0,6:1.05}};
 /* træk en simpel bot bruger (median) for hver gelé-form: [enkelt 5 farver, enkelt 6 farver, dobbelt 5, dobbelt 6] */
 const JN={small:[8,9,12,16],center:[11,14,17,25],diamond:[12,24,22,44],top:[21,30,34,46],checker:[18,24,24,45],ring:[15,27,21,38],cross:[25,30,37,44],rows:[24,60,44,100]};
-const SLACK=[1.65,1.35,1.04,1.5],STARF=[1,1.25];
+const SLACK=[1.65,1.35,1.04,1.5],BONUS_EST=800;
 function makeLevel(n){
   const H2=HAND.length+HAND2.length,c={n},h=n<=HAND.length?HAND[n-1]:n<=H2?HAND2[n-HAND.length-1]:null,R=rng(n*7919+3);
   c.nc=n<=12?5:6;c.type=typeOf(n);
@@ -602,13 +602,14 @@ function makeLevel(n){
   c.need=need;
   const sl=SLACK[c.w]*(c.type==='jelly'||c.type==='ing'?1.08:1)*(c.tut&&(n<=10||n>HAND.length)?1.15:1)*tight;
   c.moves=Math.max(10,Math.min(45,Math.round(need*sl)));
-  // stjerner: 1 = klaret; 2 og 3 kræver point (Sukkerstorm-bonus tæller kun delvist)
+  // stjerner: 1 = klaret; 2 og 3 kræver point. Kalibreret med simulation (v2.2):
+  // Sukkerstorm-bonus giver mindst ca. BONUS_EST point pr. resterende træk (300 + det der eksploderer).
+  // Klaring med ca. 40 % træk tilbage giver normalt 3 stjerner; klaring på sidste træk oftest 1 eller 2.
   c.mv=RATE.pts[c.nc]*k64;
   const base=c.type==='score'?c.target:need*c.mv;
-  const lf=Math.max(1,c.moves-need);
   c.s1=c.type==='score'?c.target:Math.round(base*.35/50)*50;
-  c.s2=Math.max(c.s1+250,Math.round((base*STARF[0]+lf*BONUS_PTS*.4)/50)*50);
-  c.s3=Math.max(c.s2+250,Math.round((base*STARF[1]+lf*BONUS_PTS*.9)/50)*50);
+  c.s2=Math.max(c.s1+250,Math.round((base*.9+c.moves*.1*BONUS_EST)/50)*50);
+  c.s3=Math.max(c.s2+250,Math.round((base+c.moves*.4*BONUS_EST)/50)*50);
   return c;
 }
 /* tutorial-forudplaceringer: [celler med farve X], [trækket], [celler der ikke må være X] */
@@ -728,17 +729,19 @@ function gravity(){
 function ingOnBoard(){let n=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&grid[r][c].c===-2)n++;return n}
 function exitRow(c){for(let r=N-1;r>=0;r--)if(mask[r][c]&&!box[r][c]&&!lock[r][c])return r;return -1}
 function collectIng(){let got=0;for(let c=0;c<N;c++){const e=exitRow(c);if(e>0&&grid[e-1][c]&&grid[e-1][c].c===-2&&!lock[e-1][c]&&grid[e][c]&&grid[e][c].c!==-2){const t=grid[e][c];grid[e][c]=grid[e-1][c];grid[e-1][c]=t}}
-  for(let c=0;c<N;c++){const r=exitRow(c);const p=r>=0&&grid[r][c];if(p&&p.c===-2&&!lock[r][c]){grid[r][c]=null;dying.push(p);ingLeft=Math.max(0,ingLeft-1);got++;floatPts(c+.5,r+.5,1000);score+=inBonus?0:1000}}if(got){sfx('make');vib(20)}return got}
+  for(let c=0;c<N;c++){const r=exitRow(c);const p=r>=0&&grid[r][c];if(p&&p.c===-2&&!lock[r][c]){grid[r][c]=null;dying.push(p);ingLeft=Math.max(0,ingLeft-1);got++;floatPts(c+.5,r+.5,1000);score+=1000}}if(got){sfx('make');vib(20)}return got}
 function commonColor(){const n=Array(6).fill(0);grid.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]++}));return n.indexOf(Math.max(...n))}
+/* point pr. slik: 60 × kæde, både i spillet og under Sukkerstorm-bonus */
+const candyPts=()=>60*combo;
 let hitJ=0;const unlockedNow=new Set(),unlocked=k=>unlockedNow.has(k);
 function hitCell(r,c,p){
-  if(!inBonus){score+=60*combo;save.st.candy++;mis('candy',1);saveSoon()}
+  score+=candyPts();if(!inBonus){save.st.candy++;mis('candy',1);saveSoon()}
   if(goal&&p.c>=0&&goal[p.c]>0)goal[p.c]--;
   if(jel[r][c]>0){jel[r][c]--;hitJ++;if(!inBonus)mis('jelly',1)}
   const col=p.c>=0?COL[p.c][1]:'#fff';
   for(let i=0;i<5;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.14,vy:(Math.random()-.8)*.12,l:1,col});
 }
-function hitBox(k,hb){if(hb.has(k))return;const r=Math.floor(k/N),c=k%N;if(!box[r]||!(box[r][c]>0))return;hb.add(k);box[r][c]--;score+=inBonus?0:100;if(!inBonus)mis('box',1);for(let i=0;i<6;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.16,vy:(Math.random()-.8)*.12,l:1,col:'#c98a3e'})}
+function hitBox(k,hb){if(hb.has(k))return;const r=Math.floor(k/N),c=k%N;if(!box[r]||!(box[r][c]>0))return;hb.add(k);box[r][c]--;score+=100;if(!inBonus)mis('box',1);for(let i=0;i<6;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.16,vy:(Math.random()-.8)*.12,l:1,col:'#c98a3e'})}
 function blast(set,keep,noFloat){
   keep=keep||new Set();bgDirty=true;
   const q=[...set],done=new Set(),fired={},s0=score,hb=new Set();hitJ=0;let unl=0;
@@ -760,14 +763,15 @@ function blast(set,keep,noFloat){
   done.forEach(k=>{const r=Math.floor(k/N),c=k%N,p=grid[r][c];if(!p||p.c===-2||lock[r][c]||unlocked(k))return;grid[r][c]=null;dying.push(p);hitCell(r,c,p);sx+=c;sy+=r;sn++;cleared.push([r,c])});
   if(unl)bgDirty=true;
   for(const[r,c]of cleared)for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const R2=r+dr,C2=c+dc;if(R2>=0&&R2<N&&C2>=0&&C2<N&&box[R2][C2]>0)hitBox(R2*N+C2,hb)}
-  if(hb.size||unl){sfx('hammer');if(!inBonus)score+=unl*100}
+  if(hb.size||unl){sfx('hammer');score+=unl*100}
   unlockedNow.clear();
   keep.forEach(k=>{const r=Math.floor(k/N),c=k%N;if(jel[r][c]>0){jel[r][c]--;hitJ++}});
   if(fired.h||fired.v)sfx('stripe');if(fired.w){sfx('wrap');shake()}if(fired.b){sfx('rainbow');shake()}
   if(hitJ)sfx('jelly');
-  if(!noFloat&&sn)floatPts(sx/sn+.5,sy/sn+.5,score-s0);
+  if(!noFloat&&score>s0){if(!sn){const k0=[...set][0]|0;sx=k0%N;sy=Math.floor(k0/N);sn=1}floatPts(sx/sn+.5,sy/sn+.5,score-s0)}
 }
 function resolveRuns(runs,pref){
+  const s0=score,fl=[];
   const par=runs.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),owner={},cnt={};
   runs.forEach((ru,i)=>ru.cells.forEach(([r,c])=>{const k=r*N+c;cnt[k]=(cnt[k]||0)+1;if(owner[k]!==undefined)par[f(i)]=f(owner[k]);else owner[k]=i}));
   const groups={};runs.forEach((ru,i)=>{(groups[f(i)]=groups[f(i)]||[]).push(ru)});
@@ -788,8 +792,11 @@ function resolveRuns(runs,pref){
   }
   blast(clear,keep,true);
   sfx('pop',combo);
-  for(const gr of Object.values(groups)){let sx=0,sy=0,n=0;const seen=new Set();gr.forEach(ru=>ru.cells.forEach(([r,c])=>{const k=r*N+c;if(!seen.has(k)){seen.add(k);sx+=c;sy+=r;n++}}));floatPts(sx/n+.5,sy/n+.5,n*60*combo)}
-  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus){score+=sp==='b'?400:200;if(spLeft>0)spLeft--;save.st.made++;mis('sp',1)}stats.made++});
+  for(const gr of Object.values(groups)){let sx=0,sy=0,n=0;const seen=new Set();gr.forEach(ru=>ru.cells.forEach(([r,c])=>{const k=r*N+c;if(!seen.has(k)){seen.add(k);sx+=c;sy+=r;n++}}));fl.push([sx/n+.5,sy/n+.5,n])}
+  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;score+=sp==='b'?400:200;if(!inBonus){if(spLeft>0)spLeft--;save.st.made++;mis('sp',1)}stats.made++});
+  /* den faktiske pointstigning (slik, kasser, lås, specialslik) fordeles på grupperne, så de flydende tal giver præcis stigningen */
+  const tot=score-s0,raw=fl.reduce((a,g)=>a+g[2],0);let rest=tot;
+  fl.forEach((g,i)=>{const v=i===fl.length-1?rest:Math.min(rest,Math.round(tot*g[2]/raw/10)*10);rest-=v;floatPts(g[0],g[1],v)});
   if(pend.length){sfx('make');vib(20)}
 }
 function comboSet(pa,pb,b,a){
@@ -866,7 +873,8 @@ async function check(){
   else if(moves<=0){ended=true;tool=null;lose()}
 }
 /* Ét resultat bruges overalt: point (inkl. Sukkerstorm-bonus) -> bjælke, markører, stjerner og mønter.
-   Sukkerstorm-bonus: hvert resterende træk giver præcis BONUS_PTS point; slik der ryddes under bonussen giver ingen ekstra point. */
+   Sukkerstorm-bonus: hvert resterende træk giver BONUS_PTS point, og alt der ryddes under bonussen giver point efter de
+   samme regler som i spillet (også kæde-gange). Missioner og statistik tæller ikke bonussen. */
 const starsFor=v=>done()?1+(v>=cfg.s2)+(v>=cfg.s3):0;
 async function bonus(){
   inBonus=true;const s0=score;
@@ -876,13 +884,13 @@ async function bonus(){
     for(let i=0;i<n;i++){
       const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0&&!lock[r][c])cand.push([r,c])}
       score+=BONUS_PTS;
-      if(!cand.length)continue;const[r,c]=cand[ri(cand.length)];grid[r][c].s=Math.random()<.5?'h':'v';set.add(r*N+c);floatPts(c+.5,r+.5,BONUS_PTS);
+      if(!cand.length){floatPts(N/2,N/2,BONUS_PTS);continue}const[r,c]=cand[ri(cand.length)];grid[r][c].s=Math.random()<.5?'h':'v';set.add(r*N+c);floatPts(c+.5,r+.5,BONUS_PTS);
     }
-    bonusPts=score-s0;ui();await wait(250);combo=1;if(set.size){blast(set,null,true);await after();await cascade()}
+    bonusPts=score-s0;ui();await wait(250);combo=1;if(set.size){blast(set,null,false);await after();await cascade()}
   }
   for(let i=0;i<10;i++){
     const set=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&grid[r][c].s)set.add(r*N+c);
-    if(!set.size)break;combo=1;blast(set,null,true);await after();await cascade();
+    if(!set.size)break;combo=1;blast(set,null,false);await after();await cascade();
   }
   bonusPts=score-s0;inBonus=false;ui();
 }
@@ -1642,7 +1650,7 @@ fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden'){flushSave();musicStop()}else musicStart()});
 window.addEventListener('pagehide',flushSave);
 if(!FAST)setInterval(gift,20000);
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,bonus,ui,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
