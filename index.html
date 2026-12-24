@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Sukkerstorm">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ff2f6d">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png" id="ic1">
+<link rel="icon" href="icon.png" id="ic2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -99,6 +99,24 @@ button:active{transform:translateY(2px);box-shadow:none}
 .hl{animation:hl 1s ease-in-out infinite}
 @keyframes hl{50%{box-shadow:0 0 0 4px var(--gold)}}
 .ver{font-size:12px;opacity:.55;margin:0}
+#bLevels{position:relative}#bLevels.dot::after{content:'';position:absolute;top:3px;right:5px;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--acc)}
+.card.big{height:88vh}.card.big .map{flex:1 1 auto;min-height:160px;max-height:none}
+.map{position:relative;overflow-y:auto;max-height:min(58vh,520px);border-radius:18px;background:light-dark(#fff3f7,#25162a);padding:6px 0;flex:0 1 auto}
+.map svg{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.map .wh{position:relative;height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;margin:4px 8px;border-radius:14px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.map .nd{position:relative;height:64px}
+.map .nd button{position:absolute;top:6px;transform:translateX(-50%);width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:19px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.map .nd button small{font-size:10px;color:var(--gold);letter-spacing:0;margin-top:2px}
+.map .nd button.cur{background:var(--acc);color:#fff;box-shadow:0 0 0 4px var(--gold)}
+.map .nd button:disabled{background:light-dark(#e7dde2,#3a2e3e);color:light-dark(#a99aa2,#6e6072);box-shadow:none}
+.tot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px;font-weight:700}.tot svg{width:24px;height:24px;fill:var(--gold)}
+.pre .goalrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:22px;font-weight:700}.pre .goalrow span{display:inline-flex;align-items:center;gap:5px}.pre img{width:32px;height:32px}
+.pre .stars svg{width:34px;height:34px}.pre .stars svg:nth-child(2){transform:translateY(-6px)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal div{border-radius:12px;background:light-dark(#fff0f5,#3a2640);padding:6px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;justify-content:center}
+.cal div.got{opacity:.5}.cal div.now{background:var(--gold);color:#3a0d24;opacity:1}
+.cal img,.cal svg{width:22px;height:22px}.cal .ci{width:16px;height:16px}
+.mis .row{flex-wrap:wrap}.mis progress{width:100%;height:8px;accent-color:var(--acc)}
 .miss{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:22px;font-weight:700}
 .miss span{display:inline-flex;align-items:center;gap:4px}.miss img{width:30px;height:30px}
 .how{display:flex;flex-direction:column;gap:8px;text-align:left}
@@ -140,11 +158,15 @@ let W=320,S=40,dpr=1,sprites={},icons={};
 const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
 let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
-const VER='2.0 test';
-const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1},tut:{},giftL:0});
+const VER='2.0';
+const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1},tut:{},giftL:0,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
-function fixSave(){const d=DEF();save.opt=Object.assign(d.opt,save.opt&&typeof save.opt==='object'?save.opt:{});save.opt.snd=save.opt.snd?1:0;save.opt.vib=save.opt.vib?1:0;if(!save.tut||typeof save.tut!=='object'||Array.isArray(save.tut))save.tut={};save.last=Math.max(0,Math.floor(+save.last)||0);save.giftL=save.giftL?1:0;save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
+function normSt(x){const o={won:0,candy:0,made:0,best:0};if(x&&typeof x==='object')for(const k in o)o[k]=Math.max(0,Math.min(1e9,Math.floor(+x[k])||0));return o}
+function normDm(x){const o={d:'',k:[],v:[],p:[],g:[]};if(!x||typeof x!=='object'||typeof x.d!=='string'||!Array.isArray(x.k)||x.k.length!==3)return o;
+  if(!x.k.every(k=>typeof k==='string'&&/^[a-z]{2,8}$/.test(k)))return o;o.d=x.d.slice(0,10);o.k=x.k.slice();
+  for(const f of['v','p','g'])o[f]=[0,1,2].map(i=>Math.max(0,Math.min(1e6,Math.floor(+(Array.isArray(x[f])?x[f][i]:0))||0)));return o}
+function fixSave(){const d=DEF();save.opt=Object.assign(d.opt,save.opt&&typeof save.opt==='object'?save.opt:{});save.opt.snd=save.opt.snd?1:0;save.opt.vib=save.opt.vib?1:0;if(!save.tut||typeof save.tut!=='object'||Array.isArray(save.tut))save.tut={};save.last=Math.max(0,Math.floor(+save.last)||0);save.giftL=save.giftL?1:0;save.cal=Math.max(0,Math.floor(+save.cal)||0);save.st=normSt(save.st);save.dm=normDm(save.dm);save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
 const THEMES={berry:{n:'Hindbær',p:0,bg:'#ffd3e2',dk:'#1d1220',tray:'#1d5866'},mint:{n:'Mynte',p:300,bg:'#c6f1df',dk:'#0f241f',tray:'#8a2d5f'},sky:{n:'Himmel',p:500,bg:'#cfe5ff',dk:'#0e1a2e',tray:'#d94a32'},sun:{n:'Solnedgang',p:800,bg:'#ffdcae',dk:'#2a160c',tray:'#3b2c80'},night:{n:'Stjernenat',p:1200,bg:'#d9d4ff',dk:'#120f26',tray:'#0b0a18'},gold:{n:'Guldæske',p:2000,bg:'#fff0a8',dk:'#221c08',tray:'#16161e'}};
 const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
 const SKINS={classic:{n:'Klassisk',d:'Det almindelige blanke slik',p:0},gem:{n:'Ædelsten',d:'Slibede sten med glimt',p:400},pastel:{n:'Pastel',d:'Bløde, lyse farver',p:600},neon:{n:'Neon',d:'Selvlysende slik i mørket',p:1000}};
@@ -160,7 +182,7 @@ let cloudRef=null,saving=false,dirty=false,sync='Gemmer kun på denne enhed';
 function persist(){save.at=Date.now();try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}cloudSave()}
 async function cloudSave(){
   if(!cloudRef)return;if(saving){dirty=true;return}saving=true;
-  try{await cloudRef.set({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,at:save.at,last:save.last,opt:save.opt,tut:save.tut,giftL:save.giftL});sync='Gemt på din Claude-konto'}catch(e){sync='Kunne ikke gemme online lige nu'}
+  try{await cloudRef.set({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,at:save.at,last:save.last,opt:save.opt,tut:save.tut,giftL:save.giftL,cal:save.cal,dm:save.dm,st:save.st});sync='Gemt på din Claude-konto'}catch(e){sync='Kunne ikke gemme online lige nu'}
   saving=false;if(dirty){dirty=false;cloudSave()}
 }
 function merge(d){
@@ -172,8 +194,9 @@ function merge(d){
     save.theme=THEMES[d.theme]&&save.themes.includes(d.theme)?d.theme:'berry';
     save.skins=Array.isArray(d.skins)?[...new Set(['classic',...d.skins.filter(t=>SKINS[t])])]:['classic'];save.skin=save.skins.includes(d.skin)?d.skin:'classic';sprites={};icons={};
     save.gift=typeof d.gift==='string'?d.gift.slice(0,10):'';save.at=+d.at;ch=true;
-    if(d.last!==undefined)save.last=Math.max(0,Math.floor(+d.last)||0);if(d.opt&&typeof d.opt==='object')save.opt={snd:d.opt.snd?1:0,vib:d.opt.vib?1:0};
+    save.last=d.last!==undefined?Math.max(0,Math.floor(+d.last)||0):0;if(d.opt&&typeof d.opt==='object')save.opt={snd:d.opt.snd?1:0,vib:d.opt.vib?1:0};
     if(d.tut&&typeof d.tut==='object')save.tut=Object.assign({},d.tut);save.giftL=d.giftL?1:0;
+    if(d.cal!==undefined)save.cal=Math.max(0,Math.floor(+d.cal)||0);if(d.dm)save.dm=normDm(d.dm);if(d.st)save.st=normSt(d.st);
   }
   if(m>save.max){save.max=m;ch=true}
   if(d.stars&&typeof d.stars==='object')for(const k in d.stars){const v=Math.min(3,Math.floor(+d.stars[k])||0);if(/^\d+$/.test(k)&&v>(save.stars[k]||0)){save.stars[k]=v;ch=true}}
@@ -601,13 +624,13 @@ function collectIng(){let got=0;for(let c=0;c<N;c++){const e=exitRow(c);if(e>0&&
 function commonColor(){const n=Array(6).fill(0);grid.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]++}));return n.indexOf(Math.max(...n))}
 let hitJ=0;const unlockedNow=new Set(),unlocked=k=>unlockedNow.has(k);
 function hitCell(r,c,p){
-  if(!inBonus)score+=60*combo;
+  if(!inBonus){score+=60*combo;save.st.candy++;mis('candy',1)}
   if(goal&&p.c>=0&&goal[p.c]>0)goal[p.c]--;
-  if(jel[r][c]>0){jel[r][c]--;hitJ++}
+  if(jel[r][c]>0){jel[r][c]--;hitJ++;if(!inBonus)mis('jelly',1)}
   const col=p.c>=0?COL[p.c][1]:'#fff';
   for(let i=0;i<5;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.14,vy:(Math.random()-.8)*.12,l:1,col});
 }
-function hitBox(k,hb){if(hb.has(k))return;const r=Math.floor(k/N),c=k%N;if(!box[r]||!(box[r][c]>0))return;hb.add(k);box[r][c]--;score+=inBonus?0:100;for(let i=0;i<6;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.16,vy:(Math.random()-.8)*.12,l:1,col:'#c98a3e'})}
+function hitBox(k,hb){if(hb.has(k))return;const r=Math.floor(k/N),c=k%N;if(!box[r]||!(box[r][c]>0))return;hb.add(k);box[r][c]--;score+=inBonus?0:100;if(!inBonus)mis('box',1);for(let i=0;i<6;i++)parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*.16,vy:(Math.random()-.8)*.12,l:1,col:'#c98a3e'})}
 function blast(set,keep,noFloat){
   keep=keep||new Set();bgDirty=true;
   const q=[...set],done=new Set(),fired={},s0=score,hb=new Set();hitJ=0;let unl=0;
@@ -658,7 +681,7 @@ function resolveRuns(runs,pref){
   blast(clear,keep,true);
   sfx('pop',combo);
   for(const gr of Object.values(groups)){let sx=0,sy=0,n=0;const seen=new Set();gr.forEach(ru=>ru.cells.forEach(([r,c])=>{const k=r*N+c;if(!seen.has(k)){seen.add(k);sx+=c;sy+=r;n++}}));floatPts(sx/n+.5,sy/n+.5,n*60*combo)}
-  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus){score+=sp==='b'?400:200;if(spLeft>0)spLeft--}stats.made++});
+  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus){score+=sp==='b'?400:200;if(spLeft>0)spLeft--;save.st.made++;mis('sp',1)}stats.made++});
   if(pend.length){sfx('make');vib(20)}
 }
 function comboSet(pa,pb,b,a){
@@ -690,7 +713,7 @@ async function after(){ui();await settle();gravity();await settle();for(let i=0;
 async function cascade(){
   for(;;){const runs=findMatches();if(!runs.length)break;combo++;
     const w={3:'Sødt!',4:'Lækkert!',5:'Sukkersødt!',7:'Slikstorm!'}[combo];if(w)banner(w);if(combo===5){shake();vib(35)}
-    stats.best=Math.max(stats.best,combo);resolveRuns(runs,null);await after()}
+    stats.best=Math.max(stats.best,combo);if(!inBonus){save.st.best=Math.max(save.st.best,combo);mis('combo',combo)}resolveRuns(runs,null);await after()}
   if(!findMove())await reshuffle();
 }
 async function reshuffle(){
@@ -775,6 +798,7 @@ function ui(){
     else if(g.k==='sp')gh+=`<span class="it"><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${ok(spLeft)}</span>`;
   }
   if(gEl._h!==gh){gEl.innerHTML=gh;gEl._h=gh}
+  if(!FAST)$('bLevels').classList.toggle('dot',misReady());
 }
 let lastT=0,lastDraw=0,bgC=null,bgDirty=true,lastSel=null,need=true;
 function frame(t){
@@ -802,7 +826,7 @@ function frame(t){
   if(floats.length)floats=floats.filter(f=>{f.y-=.012*dt;return(f.l-=.018*dt)>0});
   if(!moving&&waiters.length){const w=waiters;waiters=[];w.forEach(f=>f())}
   if(!busy&&!ended&&!tipOn&&Date.now()-lastAct>6000&&!hint)hint=bestMove();
-  if(moving||need||parts.length||fx.length||floats.length||hint||sel!==lastSel||t-lastDraw>500){draw();lastDraw=t;lastSel=sel;need=false}
+  if(moving||need||parts.length||fx.length||floats.length||hint||kb&&t-lastDraw>250||sel!==lastSel||t-lastDraw>500){draw();lastDraw=t;lastSel=sel;need=false}
   requestAnimationFrame(frame);
 }
 function drawP(p,sc){
@@ -827,6 +851,7 @@ function draw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cvs.width,cvs.height);g.drawImage(bgC,0,0);
   g.setTransform(dpr,0,0,dpr,0,0);
   if(sel){rr(g,sel.c*S+2,sel.r*S+2,S-4,S-4,S*.2);g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}
+  if(kb){rr(g,kb.c*S+1,kb.r*S+1,S-2,S-2,S*.22);g.lineWidth=3;g.setLineDash([5,4]);g.strokeStyle='#ffc21a';g.stroke();g.setLineDash([])}
   g.save();g.beginPath();g.rect(0,0,W,W);g.clip();
   const pulse=1+.08*Math.sin(Date.now()/150);
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(!p||p.y<-1)continue;const h=hint&&hint.some(q=>q.r===r&&q.c===c);drawP(p,(h?pulse:1)*p.sc);if(lock[r]&&lock[r][c])drawLock(g,c*S,r*S,S)}
@@ -858,7 +883,11 @@ const DE_EX={'Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Bu
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
 'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
 'Lækkert!':'Lecker!','Sukkersødt!':'Zuckersüß!','Blander…':'Mische…','Tryk på et slik':'Tippe auf ein Bonbon','Striber!':'Streifen!','Regnbuekugle!':'Regenbogenkugel!','Indsæt kode her':'Code hier einfügen','Butik ':'Shop',
-'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich'};
+'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich','Mål':'Ziele','Knus kasser':'Kisten knacken','Få kirsebær ned':'Kirschen runterbringen','Lav specialslik':'Spezialbonbons machen','Låst!':'Gesperrt!',
+'Kasser':'Kisten','Lakridslås':'Lakritzschloss','Ikke klaret endnu':'Noch nicht geschafft','Dine bedste stjerner':'Deine besten Sterne','Dagens missioner':'Tägliche Missionen','Statistik':'Statistik',
+'Baner klaret':'Level geschafft','Slik fjernet':'Bonbons entfernt','Specialslik lavet':'Spezialbonbons gemacht','Bedste kæde':'Beste Kette','Stjerner i alt':'Sterne insgesamt','Vis tidligere baner':'Frühere Level zeigen',
+'Slikskoven':'Bonbonwald','Karamelbjergene':'Karamellberge','Gelésøen':'Geleesee','Chokoladedalen':'Schokoladental','Lakridsmosen':'Lakritzmoor','Marcipanbyen':'Marzipanstadt','Skumfiduskysten':'Marshmallowküste',
+'Bolsjebakkerne':'Bonbonhügel','Iskrystalfjorden':'Eiskristallfjord','Sukkerskyerne':'Zuckerwolken','træk':'Züge'};
 const DE_PH=[
 ['Knus ét slik – koster ikke et træk','Zerschlage ein Bonbon – kostet keinen Zug'],['Bland hele brættet','Mische das ganze Spielfeld'],['Gør 3 tilfældige slik stribede','Macht 3 zufällige Bonbons gestreift'],
 ['Giver 3 ekstra træk midt i en bane','Gibt 3 extra Züge mitten im Level'],['Gør et tilfældigt slik til en regnbuekugle','Macht ein zufälliges Bonbon zur Regenbogenkugel'],
@@ -889,9 +918,15 @@ const DE_PH=[
 ['Huller i brættet er tomme. Slik falder bare forbi dem.','Löcher im Spielfeld sind leer. Bonbons fallen einfach daran vorbei.'],
 ['Nu er der 6 farver. Det er sværere at lave match, så kig efter specialslik!','Jetzt gibt es 6 Farben. Matches sind schwerer, also achte auf Spezialbonbons!'],
 ['Mørk gelé skal rammes to gange.','Dunkles Gelee muss zweimal getroffen werden.'],
-['Sidder du fast? Brug en booster nederst. Du har fået en gratis hammer.','Kommst du nicht weiter? Nutze unten einen Booster. Du hast einen Gratis-Hammer bekommen.'],['Spillebræt – swipe eller tryk for at bytte slik','Spielfeld – wischen oder tippen, um Bonbons zu tauschen']];
+['Sidder du fast? Brug en booster nederst. Du har fået en gratis hammer.','Kommst du nicht weiter? Nutze unten einen Booster. Du hast einen Gratis-Hammer bekommen.'],['Spillebræt – swipe eller tryk for at bytte slik','Spielfeld – wischen oder tippen, um Bonbons zu tauschen'],
+['Karamelkasser knuses, når du laver match lige ved siden af dem eller rammer dem med specialslik.','Karamellkisten zerbrechen, wenn du direkt daneben ein Match machst oder sie mit Spezialbonbons triffst.'],
+['Mørke kasser har 2 lag og skal rammes to gange.','Dunkle Kisten haben 2 Schichten und müssen zweimal getroffen werden.'],
+['Slik i lakridslås kan ikke flyttes. Lav et match med dem for at åbne låsen.','Bonbons im Lakritzschloss lassen sich nicht bewegen. Mache ein Match mit ihnen, um das Schloss zu öffnen.'],
+['Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.','Bring die Kirschen hinunter zu den Pfeilen. Räume die Bonbons darunter ab.'],
+['Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L/T-Form oder 5 in einer Reihe.'],
+['Nye missioner hver dag ved midnat.','Neue Missionen jeden Tag um Mitternacht.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
 const deW=w=>DE_EX[w]||w;
-const DE_RX=[[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
+const DE_RX=[[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
 [/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
 [/^(\d+) × (.+)$/g,(m,n,a)=>n+' × '+deW(a)],[/\+(\d+) mønter/g,'+$1 Münzen'],[/ · har (\d+)/g,' · du hast $1']];
 let lang='da';try{lang=localStorage.getItem('ss-lang')||(/^de/i.test(navigator.language||'')?'de':'da')}catch(e){lang=/^de/i.test(navigator.language||'')?'de':'da'}
@@ -920,16 +955,16 @@ trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
 document.documentElement.lang=lang;langBtn();trNode(document.body);
 $('bLang').onclick=()=>{setLang(lang==='de'?'da':'de');banner(lang==='de'?'Deutsch':'Dansk')};
 const modal=$('modal'),card=$('card');
-function open(html){card.innerHTML=html;modal.classList.add('open')}
+function open(html,big){card.innerHTML=html;card.classList.toggle('big',!!big);card.scrollTop=0;modal.classList.add('open')}
 function close(){modal.classList.remove('open')}
 function stars(n){return'<div class="stars">'+[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'on':''}" style="animation-delay:${i*.2}s"`)).join('')+'</div>'}
 function win(){
   const st=Math.max(1,starsFor(score)),first=!save.stars[L],prev=save.stars[L]||0;
   let coins=10+st*10+(first?20:0)+(st===3&&prev<3?25:0),extra='';
   if(first&&L%5===0){const ks=Object.keys(BOOST),k=ks[ri(ks.length)];save.inv[k]++;extra=`<p>Skattekiste! Du fik en ekstra ${BOOST[k].n}.</p>`}
-  save.coins+=coins;save.stars[L]=Math.max(prev,st);save.max=Math.max(save.max,L+1);persist();coinsUI();renderBoost();
+  save.coins+=coins;save.stars[L]=Math.max(prev,st);save.max=Math.max(save.max,L+1);save.st.won++;mis('win',1);persist();coinsUI();renderBoost();
   sfx('win');setTimeout(()=>sfx('coin'),600);vib([30,50,30]);
-  endScreen=()=>open(`<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point${bonusPts?`<br><small style="opacity:.7">heraf Sukkerstorm-bonus ${fmt(bonusPts)}</small>`:''}</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button></div><div class="btns"><button data-a="again">Spil igen</button><button class="main" data-a="next">Næste bane</button></div>`);
+  endScreen=()=>open(`<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point${bonusPts?`<br><small style="opacity:.7">heraf Sukkerstorm-bonus ${fmt(bonusPts)}</small>`:''}</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button></div><div class="btns"><button data-a="again">Spil igen</button><button class="main" data-pre="${L+1}">Næste bane</button></div>`);
   endScreen();ui();
 }
 function missing(){
@@ -945,24 +980,83 @@ function missing(){
   return`<p>Du manglede:</p><div class="miss">${it.join('')}</div>`;
 }
 function lose(){
-  sfx('lose');vib(80);
+  sfx('lose');vib(80);persist();
   endScreen=()=>{const ok=save.coins>=60;open(`<h2>Ikke flere træk</h2>${missing()}<p style="font-size:14px">Køb 5 ekstra træk for 60 mønter, eller prøv banen igen.</p><p>Du har <i class="ci"></i> ${fmt(save.coins)}</p><div class="btns"><button data-a="levels">Baner</button><button data-a="again">Prøv igen</button><button class="main" data-a="more" ${ok?'':'disabled style="opacity:.45"'}>+5 træk · 60</button></div>`)};
   endScreen();
 }
+const WORLDS=[['Slikskoven','#ff6f9a'],['Karamelbjergene','#d9913a'],['Gelésøen','#3fa3f0'],['Chokoladedalen','#8a5a3c'],['Lakridsmosen','#6a4a8a'],['Marcipanbyen','#f0855a'],['Skumfiduskysten','#3fbfa8'],['Bolsjebakkerne','#d94a6e'],['Iskrystalfjorden','#5b86e8'],['Sukkerskyerne','#a970f0']];
+const world=n=>WORLDS[Math.floor((n-1)/15)%WORLDS.length];
+const totalStars=()=>Object.values(save.stars).reduce((a,v)=>a+(+v||0),0);
+let mapAll=false;
 function levels(){
   if(busy)return;
-  const from=Math.max(1,save.max-299),btn=[];
-  for(let i=from;i<=save.max;i++)btn.push(`<button data-lv="${i}" class="${i===L?'cur':''}">${i}<small>${'★'.repeat(save.stars[i]||0)}</small></button>`);
-  open(`<h2>Baner</h2><p>Der er uendeligt mange – klar en for at låse den næste op.</p><p style="font-size:13px;opacity:.7">${sync}</p><div class="lv" id="lvl">${btn.join('')}</div><div class="btns"><button data-a="again">Genstart bane ${L}</button><button data-a="backup">Backup</button><button data-a="close">Luk</button></div><div class="btns"><button data-lang="da" class="${lang==='da'?'main':''}">Dansk</button><button data-lang="de" class="${lang==='de'?'main':''}">Deutsch</button></div><div class="btns"><button data-a="how">Sådan spiller du</button></div><p class="ver">Version ${VER}</p>`);
-  const l=$('lvl');l.scrollTop=l.scrollHeight;
+  const top=Math.max(save.max,L)+8,from=mapAll?1:Math.max(1,Math.floor((save.max-120)/15)*15+1),X=[50,72,82,72,50,28,18,28];
+  let h='',y=6,pts=[];
+  if(from>1)h+=`<div class="btns" style="margin:6px 0"><button data-a="mapall">Vis tidligere baner</button></div>`,y+=56;
+  for(let i=from;i<=top;i++){
+    if((i-1)%15===0){const w=world(i);h+=`<div class="wh" style="background:${w[1]}">${w[0]}</div>`;y+=52}
+    const x=X[(i-1)%8],st=save.stars[i]||0,open=i<=save.max;
+    h+=`<div class="nd"><button style="left:${x}%" ${open?`data-pre="${i}"`:'disabled'} class="${i===L?'cur':''}" aria-label="Bane ${i}" id="${i===L?'mapcur':''}">${i}<small>${open&&st?'★'.repeat(st):''}</small></button></div>`;
+    pts.push([x,y+32]);y+=64;
+  }
+  const svg=`<svg viewBox="0 0 100 ${y}" preserveAspectRatio="none" style="height:${y}px"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(255,47,109,.35)" stroke-width="3" stroke-dasharray="2 5" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`;
+  open(`<h2>Baner</h2><div class="btns" style="align-items:center"><div class="tot">${STAR}${totalStars()}</div><button data-a="missions">Dagens missioner${misReady()?' ●':''}</button></div>
+  <div class="map" id="map">${svg}${h}</div>
+  <div class="btns"><button data-a="again">Genstart bane ${L}</button><button data-a="how">Sådan spiller du</button><button data-a="close">Luk</button></div><p class="ver">Version ${VER} · ${sync}</p>`,true);
+  const m=$('map'),c=$('mapcur');if(m&&c)m.scrollTop=Math.max(0,c.parentNode.offsetTop-m.clientHeight/2+32);
 }
+function goalHtml(c,live){
+  const parts=[];
+  for(const gk of c.goals){
+    if(gk.k==='score')parts.push(`<span>${fmt(c.target)} point</span>`);
+    if(gk.k==='collect')Object.keys(c.items).forEach(k=>parts.push(`<span><img alt="" src="${icon(+k)}">${c.items[k]}</span>`));
+    if(gk.k==='jelly')parts.push(`<span><i class="jl"></i>${c.jel.flat().filter(Boolean).length}</span>`);
+    if(gk.k==='box')parts.push(`<span><img alt="" src="${boxIcon()}">${c.box.flat().filter(Boolean).length}</span>`);
+    if(gk.k==='ing')parts.push(`<span><img alt="" src="${icon(-2)}">${c.ing}</span>`);
+    if(gk.k==='sp')parts.push(`<span><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${c.sp}</span>`);
+  }
+  return`<div class="goalrow">${parts.join('')}</div>`;
+}
+function preLevel(n){
+  if(busy)return;n=Math.max(1,Math.min(n,save.max));
+  const c=makeLevel(n),w=world(n),best=save.stars[n]||0;
+  const obs=[];if(c.box.flat().some(Boolean))obs.push(`<span><img alt="" src="${boxIcon()}">Kasser</span>`);if(c.lock.flat().some(Boolean))obs.push(`<span><img alt="" src="${lockIcon()}">Lakridslås</span>`);
+  open(`<div class="pre" style="display:flex;flex-direction:column;gap:10px"><p style="font-size:14px;color:${w[1]};font-weight:700;margin:0">${w[0]}</p><h2>Bane ${n}</h2>
+  <p>Mål</p>${goalHtml(c)}${obs.length?`<div class="goalrow" style="font-size:14px">${obs.join('')}</div>`:''}
+  <p><b style="font-size:24px">${c.moves}</b> træk</p>${stars(best)}<p style="font-size:13px;opacity:.7">${best?'Dine bedste stjerner':'Ikke klaret endnu'}</p>
+  <div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button><button class="main" data-lv="${n}">Spil</button></div></div>`);
+}
+/* daglige missioner */
+const MIS={candy:['Fjern {n} slik',[150,250,350]],jelly:['Fjern {n} gelé',[12,20,30]],sp:['Lav {n} specialslik',[4,7,10]],win:['Klar {n} baner',[2,3,4]],box:['Knus {n} kasser',[6,10,15]],combo:['Lav en kæde på {n}',[3,4,5]]};
+const MISR=[{c:60},{c:90},{c:60,b:'hammer'}];
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h>>>0}
+function missionsNow(){
+  const t=today();if(save.dm.d===t)return save.dm;
+  const R=rng(hashStr(t)),pool=Object.keys(MIS).filter(k=>k!=='box'||save.max>31),k=[];
+  while(k.length<3){const x=pool[Math.floor(R()*pool.length)];if(!k.includes(x))k.push(x)}
+  save.dm={d:t,k,v:k.map((x,i)=>MIS[x][1][i]),p:[0,0,0],g:[0,0,0]};return save.dm;
+}
+function mis(k,a){if(FAST)return;const d=missionsNow();d.k.forEach((x,i)=>{if(x!==k||d.g[i])return;d.p[i]=k==='combo'?Math.max(d.p[i],a):Math.min(d.v[i],d.p[i]+a)})}
+const misReady=()=>{const d=missionsNow();return d.k.some((x,i)=>!d.g[i]&&d.p[i]>=d.v[i])};
+function missionsUI(){
+  const d=missionsNow();
+  const rows=d.k.map((x,i)=>{const r=MISR[i],done=d.p[i]>=d.v[i],rew=`${r.c?`+${r.c} <i class="ci"></i>`:''}${r.b?` +1 ${BOOST[r.b].n}`:''}`;
+    return`<div class="row"><div>${MIS[x][0].replace('{n}',d.v[i])}<small>${Math.min(d.p[i],d.v[i])} / ${d.v[i]} · ${rew}</small></div>${d.g[i]?'<b>✓</b>':done?`<button class="main" data-claim="${i}">Hent</button>`:''}<progress max="${d.v[i]}" value="${Math.min(d.p[i],d.v[i])}"></progress></div>`}).join('');
+  open(`<h2>Dagens missioner</h2><p style="font-size:14px">Nye missioner hver dag ved midnat.</p><div class="set mis">${rows}</div><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);
+}
+function claim(i){const d=missionsNow();if(d.g[i]||d.p[i]<d.v[i])return;d.g[i]=1;const r=MISR[i];if(r.c)save.coins+=r.c;if(r.b)save.inv[r.b]++;persist();coinsUI();renderBoost();sfx('coin');vib(20);missionsUI();ui()}
+function statsHtml(){const t=save.st;return`<div class="row"><div>Baner klaret</div><b>${fmt(t.won)}</b></div><div class="row"><div>Slik fjernet</div><b>${fmt(t.candy)}</b></div><div class="row"><div>Specialslik lavet</div><b>${fmt(t.made)}</b></div><div class="row"><div>Bedste kæde</div><b>${t.best}</b></div><div class="row"><div>Stjerner i alt</div><b>${totalStars()}</b></div>`}
 card.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lv){start(+b.dataset.lv);return}
+  if(b.dataset.pre){preLevel(+b.dataset.pre);return}
+  if(b.dataset.claim!==undefined){claim(+b.dataset.claim);return}
   const a=b.dataset.a;
   if(a==='next')start(L+1);else if(a==='again')start(L);else if(a==='close')close();
   else if(a==='more'){if(save.coins<60)return;save.coins-=60;persist();coinsUI();sfx('coin');moves+=5;ended=false;endScreen=null;close();ui()}
   else if(a==='levels')levels();
+  else if(a==='missions')missionsUI();
+  else if(a==='mapall'){mapAll=true;levels()}
   else if(a==='how')howTo();
   else if(a==='settings')settings();
   else if(b.dataset.opt){const k=b.dataset.opt;save.opt[k]=save.opt[k]?0:1;persist();if(k==='snd'&&save.opt.snd)audioInit();if(k==='vib')vib(30);settings()}
@@ -982,7 +1076,8 @@ function settings(){
   const tg=(k,on)=>`<button data-opt="${k}" class="${on?'on':''}" aria-pressed="${on?'true':'false'}">${on?'Til':'Fra'}</button>`;
   open(`<h2>Indstillinger</h2><div class="set"><div class="row"><div>Lyd</div>${tg('snd',save.opt.snd)}</div><div class="row"><div>Vibration<small>Virker ikke på alle telefoner</small></div>${tg('vib',save.opt.vib)}</div>
   <div class="row"><div>Sprog</div><button data-lang="da" data-from="set" class="${lang==='da'?'on':''}">Dansk</button><button data-lang="de" data-from="set" class="${lang==='de'?'on':''}">Deutsch</button></div></div>
-  <div class="btns"><button data-a="how">Sådan spiller du</button><button data-a="backup">Backup</button></div><p class="ver">Version ${VER}</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+  <h3 style="margin:6px 0 0;text-align:left">Statistik</h3><div class="set">${statsHtml()}</div>
+  <div class="btns"><button data-a="how">Sådan spiller du</button><button data-a="missions">Dagens missioner</button><button data-a="backup">Backup</button></div><p class="ver">Version ${VER}</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
 }
 function howTo(){
   const im=p=>`<img alt="" src="${spr(p).toDataURL()}">`;
@@ -1082,11 +1177,12 @@ function clean(d){
   o.theme=o.themes.includes(d.theme)?d.theme:'berry';
   o.skins=Array.isArray(d.skins)?[...new Set(['classic',...d.skins.filter(t=>SKINS[t])])]:['classic'];o.skin=o.skins.includes(d.skin)?d.skin:'classic';o.gift=typeof d.gift==='string'?d.gift.slice(0,10):'';
   o.last=Math.max(0,Math.min(o.max,Math.floor(+d.last)||0));if(d.opt&&typeof d.opt==='object')o.opt={snd:d.opt.snd?1:0,vib:d.opt.vib?1:0};
-  if(d.tut&&typeof d.tut==='object'&&!Array.isArray(d.tut))for(const k in d.tut)if(/^[a-z]{1,12}$/.test(k))o.tut[k]=1;o.giftL=d.giftL?1:0;
+  if(d.tut&&typeof d.tut==='object'&&!Array.isArray(d.tut))for(const k in d.tut)if(/^[a-z0-9]{1,12}$/.test(k))o.tut[k]=1;o.giftL=d.giftL?1:0;
+  o.cal=Math.max(0,Math.min(1e6,Math.floor(+d.cal)||0));o.dm=normDm(d.dm);o.st=normSt(d.st);
   return o;
 }
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%1679616;return h.toString(36).padStart(4,'0')};
-function makeCode(){const j=JSON.stringify({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,last:save.last,opt:save.opt,tut:save.tut,giftL:save.giftL}),b=btoa(j);return'SS1-'+sum(b)+'-'+b}
+function makeCode(){const j=JSON.stringify({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,last:save.last,opt:save.opt,tut:save.tut,giftL:save.giftL,cal:save.cal,dm:save.dm,st:save.st}),b=btoa(j);return'SS1-'+sum(b)+'-'+b}
 function readCode(t){
   try{const m=String(t).replace(/\s+/g,'').match(/^SS1-([0-9a-z]{4})-([A-Za-z0-9+/=]+)$/);if(!m||sum(m[2])!==m[1])return null;return clean(JSON.parse(atob(m[2])))}catch(e){return null}
 }
@@ -1097,10 +1193,13 @@ function backup(){
   <div class="btns"><button data-a="restore">Hent</button><button data-a="close">Luk</button></div><p class="msg" id="bmsg2"></p>`);
   $('bcode').value=makeCode();
 }
+const CAL=[{c:50},{b:'hammer'},{c:75},{b:'shuffle'},{c:100},{b:'stripe'},{c:150,b:'bomb'}];
 function gift(){
-  if(giftTaken()||modal.classList.contains('open')||tipOn)return;
-  save.gift=today();save.giftL=1;save.coins+=50;sfx('coin');save.inv.hammer++;persist();coinsUI();renderBoost();
-  open(`<h2>Dagens gave</h2><p>Velkommen tilbage! Kom igen i morgen for en ny gave.</p><div class="reward">+50 <i class="ci"></i> &nbsp;+1 hammer</div><div class="btns"><button class="main" data-a="close">Tak!</button></div>`);
+  if(giftTaken()||modal.classList.contains('open')||tipOn||FAST)return;
+  const i=save.cal%7,r=CAL[i];
+  save.gift=today();save.giftL=1;save.cal++;if(r.c)save.coins+=r.c;if(r.b)save.inv[r.b]++;persist();coinsUI();renderBoost();sfx('coin');
+  const days=CAL.map((x,k)=>`<div class="${k<i?'got':k===i?'now':''}"><b>Dag ${k+1}</b>${x.b?ico(x.b):''}${x.c?`<span><i class="ci"></i>${x.c}</span>`:''}</div>`).join('');
+  open(`<h2>Dagens gave</h2><div class="cal">${days}</div><p>Dag ${i+1} af 7. Du mister ikke noget ved at springe en dag over.</p><div class="reward">${r.c?`+${r.c} <i class="ci"></i>`:''}${r.b?` +1 ${BOOST[r.b].n}`:''}</div><div class="btns"><button class="main" data-a="close">Tak!</button></div>`);
 }
 
 function start(n){
@@ -1135,9 +1234,26 @@ cvs.addEventListener('pointerup',()=>{
   else{sel=sel&&sel.r===a.r&&sel.c===a.c?null:a;if(sel)sfx('sel')}
 });
 cvs.addEventListener('pointercancel',()=>{down=null});
+let kb=null;
+document.addEventListener('keydown',e=>{
+  if(modal.classList.contains('open')){if(e.key==='Escape')close();return}
+  if(tipOn){if(e.key==='Enter'||e.key==='Escape'){hideTip(false);e.preventDefault()}return}
+  const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(d){e.preventDefault();if(!kb)kb={r:3,c:3};else kb={r:Math.max(0,Math.min(N-1,kb.r+d[0])),c:Math.max(0,Math.min(N-1,kb.c+d[1]))};need=true;return}
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();if(ended&&endScreen&&!busy){endScreen();return}if(!kb||busy||ended)return;
+    const p={r:kb.r,c:kb.c};
+    if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c!==-2||box[p.r][p.c]>0)useHammer(p.r,p.c);return}
+    if(!grid[p.r][p.c])return;
+    if(sel&&Math.abs(sel.r-p.r)+Math.abs(sel.c-p.c)===1){const s0=sel;sel=null;trySwap(s0,p)}
+    else{sel=sel&&sel.r===p.r&&sel.c===p.c?null:p;if(sel)sfx('sel')}
+    need=true;
+  }
+});
 
 const ro=new ResizeObserver(size);ro.observe(wrap);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+{const ICON='data:image/png;base64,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';const t=new Image();t.onerror=()=>{['ic1','ic2'].forEach(id=>{const l=$(id);if(l)l.href=ICON})};t.src='icon.png'}
 fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?save.last:save.max);requestAnimationFrame(frame);cloudLoad();
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true});
 if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
