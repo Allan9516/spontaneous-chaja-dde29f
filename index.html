@@ -227,8 +227,8 @@ function normFam(x){
   return{code:x.code,pid:x.pid,token:x.token,admin:typeof x.admin==='string'&&/^[a-f0-9]{64}$/.test(x.admin)?x.admin:'',name:nm,ls,at:Math.max(0,Math.floor(+x.at)||0)};
 }
 const FAM_NAME=/^[A-Za-z0-9ÆØÅæøåÄÖÜäöüß \-]{2,16}$/;
-function normDaily(x){const o={d:'',n:0,best:0,won:0,rw:0,cs:0};if(!x||typeof x!=='object'||typeof x.d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.d))return o;
-  o.d=x.d;o.n=Math.max(0,Math.min(3,Math.floor(+x.n)||0));o.best=Math.max(0,Math.min(1e9,Math.floor(+x.best)||0));o.won=x.won?1:0;o.rw=x.rw?1:0;o.cs=x.cs?1:0;return o}
+function normDaily(x){const o={d:'',n:0,best:0,won:0,rw:0,cs:0,a:-1};if(!x||typeof x!=='object'||typeof x.d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.d))return o;
+  o.d=x.d;o.n=Math.max(0,Math.min(3,Math.floor(+x.n)||0));o.best=Math.max(0,Math.min(1e9,Math.floor(+x.best)||0));o.won=x.won?1:0;o.rw=x.rw?1:0;o.cs=x.cs?1:0;o.a=x.a===0||x.a===1?x.a:-1;return o}
 const optOf=x=>{const snd=x&&x.snd?1:0;return{snd,vib:x&&x.vib?1:0,mus:x&&x.mus!==undefined?(x.mus?1:0):snd}};
 function normSt(x){const o={won:0,candy:0,made:0,best:0};if(x&&typeof x==='object')for(const k in o)o[k]=Math.max(0,Math.min(1e9,Math.floor(+x[k])||0));return o}
 function normDm(x){const o={d:'',k:[],v:[],p:[],g:[]};if(!x||typeof x!=='object'||typeof x.d!=='string'||!Array.isArray(x.k)||x.k.length!==3)return o;
@@ -295,7 +295,7 @@ async function cloudLoad(){
     const ds=(d&&d.stars)||{};
     if(!d||save.at>(+d.at||0)||save.max>(+d.max||1)||Object.keys(save.stars).some(k=>save.stars[k]>(+ds[k]||0)))cloudSave();
   }catch(e){cloudRef=cloudRef||null}
-  finally{setTimeout(()=>famSync(false),1200);if(famPrefill&&!save.fam)setTimeout(()=>{if(!modal.classList.contains('open')&&!tipOn)famUI()},1600);cloudDone=true;fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
+  finally{dailyConsole();setTimeout(()=>famSync(false),1200);if(famPrefill&&!save.fam)setTimeout(()=>{if(!modal.classList.contains('open')&&!tipOn)famUI()},1600);cloudDone=true;fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
 }
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const FAST=!!window.__SSFAST;
@@ -1052,10 +1052,13 @@ function applyPre(list){
 
 /* ---------- dagens udfordring ---------- */
 let isDaily=false;
-function dailyNow(){const t=today();if(save.daily.d!==t)save.daily={d:t,n:0,best:0,won:0,rw:0,cs:0};return save.daily}
+function dailyNow(){const t=today();if(save.daily.d!==t){dailyConsole(true);save.daily={d:t,n:0,best:0,won:0,rw:0,cs:0,a:-1}}return save.daily}
+/* tredje forsøg forladt uden at blive spillet færdigt: trøstepræmien gives alligevel, én gang */
+function dailyConsole(quiet){const d=save.daily;if(!d||d.n<3||d.won||d.cs||(isDaily&&!ended))return false;d.cs=1;save.coins+=25;persist();coinsUI();if(!quiet)banner('Trøstepræmie +25');return true}
+const dailyAdv=d=>d.a===0||d.a===1?d.a===1:save.max>=36;
 const dailyBoost=d=>Object.keys(BOOST)[hashStr(d+'b')%Object.keys(BOOST).length];
-function dailyCfg(d){
-  const adv=save.max>=36,R=rng(hashStr(d)^(adv?0x5bd1e995:0x1b873593));
+function dailyCfg(d,adv){
+  adv=adv===undefined?save.max>=36:!!adv;const R=rng(hashStr(d)^(adv?0x5bd1e995:0x1b873593));
   for(let t=0;t<300;t++){
     const n=41+Math.floor(R()*900),c=makeLevel(n);
     const obs=c.box.flat().some(Boolean)||c.lock.flat().some(Boolean)||c.ing||c.goals.some(g=>g.k==='box'||g.k==='ing');
@@ -1067,7 +1070,7 @@ function dailyCfg(d){
 function dailyUI(){
   if(busy)return;
   if(save.max<16){open(`${mimiBig('calm')}<h2>Dagens udfordring</h2><p>Åbner ved bane 16.</p><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);return}
-  const d=dailyNow(),c=dailyCfg(d.d),left=3-d.n,wi=worldIdx(c.baseN),bk=dailyBoost(d.d);
+  dailyNow();dailyConsole();const d=dailyNow(),c=dailyCfg(d.d,dailyAdv(d)),left=3-d.n,wi=worldIdx(c.baseN),bk=dailyBoost(d.d);
   const obs=[];if(c.box.flat().some(Boolean))obs.push(`<span><img alt="" src="${boxIcon()}">Kasser</span>`);if(c.lock.flat().some(Boolean))obs.push(`<span><img alt="" src="${lockIcon()}">Lakridslås</span>`);
   const st=d.won?'<p><b>Klaret i dag!</b></p>':left<=0?'<p>Ingen forsøg tilbage i dag. Kom igen i morgen.</p>':'';
   open(`<div class="pre" style="display:flex;flex-direction:column;gap:8px">${mimiBig(d.won?'cheer':'calm')}<div class="wstrip" style="background:${WORLDS[wi][1]}">${worldArt(wi)}<span>Dagens udfordring</span></div>
@@ -1076,7 +1079,7 @@ function dailyUI(){
   <p style="font-size:14px">${d.rw?'Belønning hentet i dag':`Belønning: 100 mønter + 1 ${BOOST[bk].n}`}</p>${st}
   <div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="dstart" ${d.won||left<=0?'disabled style="opacity:.45"':''}>Start</button></div></div>`);
 }
-function dailyStart(){const d=dailyNow();if(busy||save.max<16||d.won||d.n>=3){dailyUI();return}d.n++;persist();start(0,{daily:dailyCfg(d.d)})}
+function dailyStart(){const d=dailyNow();if(busy||save.max<16||d.won||d.n>=3){dailyUI();return}if(d.n===0||d.a<0)d.a=save.max>=36?1:0;d.n++;persist();start(0,{daily:dailyCfg(d.d,d.a===1)})}
 function dailyEnd(won){
   const d=save.daily,same=d.d===cfg.dailyDate;let msg='';
   if(same){
@@ -1095,11 +1098,11 @@ function dailyEnd(won){
 
 /* ---------- familie-rangliste ---------- */
 const FAM_URL=String((window.__SSTEST&&window.__FAMAPI)||FAMILY_API_URL||'').trim().replace(/\/+$/,'');
-let famPrefill='';{const m=/familie=([A-Za-z0-9 -]{8,12})/i.exec(decodeURIComponent(location.hash||''));if(m)famPrefill=m[1].toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^(.{4})(.{4}).*$/,'$1-$2')}
+let famPrefill='';try{let h=String(location.hash||'');try{h=decodeURIComponent(h)}catch(e){}const m=/familie=([A-Za-z0-9 -]{8,12})/i.exec(h);if(m){const c=m[1].toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===8)famPrefill=c.slice(0,4)+'-'+c.slice(4)}}catch(e){famPrefill=''}
 let famTab='all',famData=null,famErr='',famView=null,famBusy=false;
 const FERR={not_ready:'Familie-ranglisten er ikke sat op endnu.',offline:'Ingen forbindelse lige nu. Prøv igen senere.',bad_code:'Den familie-kode findes ikke. Tjek koden.',
   bad_name:'Navnet skal være 2–16 tegn: bogstaver, tal, mellemrum eller bindestreg.',full:'Familien er fuld (højst 30 spillere).',unauthorized:'Telefonen er ikke længere med i familien. Join igen med koden.',
-  server:'Serveren har en fejl. Prøv igen senere.',no_database:'Serveren mangler sin database. Se opsætningsguiden.'};
+  server:'Serveren har en fejl. Prøv igen senere.',bad_reply:'Serveren sendte et svar, spillet ikke forstår. Du er ikke kommet med i familien. Prøv igen.',no_database:'Serveren mangler sin database. Se opsætningsguiden.'};
 const ferr=e=>FERR[e]||'Noget gik galt. Prøv igen.';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const CROWN='<svg viewBox="0 0 24 24" aria-label="Nummer 1"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
@@ -1115,7 +1118,7 @@ async function famApi(path,body){
 async function famSync(force){
   if(FAST||!save.fam||!FAM_URL)return false;
   const f=save.fam,cur={l:save.max,s:totalStars(),n:f.name};
-  if(!force&&f.ls.l===cur.l&&f.ls.s===cur.s&&f.ls.n===cur.n)return true;
+  if(!force&&f.ls.l===cur.l&&f.ls.s===cur.s&&f.ls.n===cur.n&&Date.now()-f.at<864e5)return true;
   try{await famApi('/api/family/sync',{code:f.code,playerId:f.pid,token:f.token,level:cur.l,stars:cur.s});if(save.fam===f){f.ls=cur;f.at=Date.now();famSaveLocal()}return true}
   catch(x){return false}
 }
@@ -1173,8 +1176,9 @@ async function famAction(a,b){
     famBusy=true;msg('…');
     try{
       const j=a==='f-create'?await famApi('/api/family/create',{name:nm,level:save.max,stars:totalStars()}):await famApi('/api/family/join',{code,name:nm,level:save.max,stars:totalStars()});
-      save.fam=normFam({code:j.code,pid:j.playerId,token:j.token,admin:j.adminToken||'',name:j.name,ls:{l:save.max,s:totalStars(),n:j.name},at:Date.now()});famSaveLocal();famData=null;famPrefill='';
-      if(save.fam){sfx('coin');famUI();famLoad()}
+      const nf=normFam({code:j.code,pid:j.playerId,token:j.token,admin:a==='f-create'?j.adminToken:'',name:j.name,ls:{l:save.max,s:totalStars(),n:j.name},at:Date.now()});
+      if(!nf||(a==='f-create'&&!nf.admin))msg(ferr('bad_reply'));
+      else{save.fam=nf;famSaveLocal();famData=null;famPrefill='';sfx('coin');famUI();famLoad()}
     }catch(x){msg(ferr(x.e))}
     famBusy=false;return;
   }
@@ -1271,7 +1275,7 @@ const DE_PH=[
 ['Familie-ranglisten er ikke sat op endnu.','Die Familien-Rangliste ist noch nicht eingerichtet.'],['Ingen forbindelse lige nu. Prøv igen senere.','Gerade keine Verbindung. Versuche es später noch einmal.'],
 ['Den familie-kode findes ikke. Tjek koden.','Diesen Familiencode gibt es nicht. Prüfe den Code.'],['Navnet skal være 2–16 tegn: bogstaver, tal, mellemrum eller bindestreg.','Der Name muss 2–16 Zeichen haben: Buchstaben, Zahlen, Leerzeichen oder Bindestrich.'],
 ['Familien er fuld (højst 30 spillere).','Die Familie ist voll (höchstens 30 Spieler).'],['Telefonen er ikke længere med i familien. Join igen med koden.','Dieses Handy ist nicht mehr in der Familie. Tritt mit dem Code erneut bei.'],
-['Serveren har en fejl. Prøv igen senere.','Der Server hat einen Fehler. Versuche es später noch einmal.'],['Serveren mangler sin database. Se opsætningsguiden.','Dem Server fehlt die Datenbank. Siehe Einrichtungsanleitung.'],['Noget gik galt. Prøv igen.','Etwas ist schiefgelaufen. Versuche es noch einmal.'],
+['Serveren har en fejl. Prøv igen senere.','Der Server hat einen Fehler. Versuche es später noch einmal.'],['Serveren sendte et svar, spillet ikke forstår. Du er ikke kommet med i familien. Prøv igen.','Der Server hat eine Antwort geschickt, die das Spiel nicht versteht. Du bist der Familie nicht beigetreten. Versuche es noch einmal.'],['Trøstepræmie +25','Trostpreis +25'],['Serveren mangler sin database. Se opsætningsguiden.','Dem Server fehlt die Datenbank. Siehe Einrichtungsanleitung.'],['Noget gik galt. Prøv igen.','Etwas ist schiefgelaufen. Versuche es noch einmal.'],
 ['Lav en lille rangliste med familien. Én opretter familien og deler koden, resten joiner med koden.','Erstellt eine kleine Rangliste mit der Familie. Eine Person gründet die Familie und teilt den Code, die anderen treten mit dem Code bei.'],
 ['Kun navn, bane, stjerner og sidst spillet deles med familien. Ingen email, adgangskode eller lokation.','Nur Name, Level, Sterne und zuletzt gespielt werden mit der Familie geteilt. Keine E-Mail, kein Passwort, kein Standort.'],
 ['Mister telefonen familien, kan du joine igen med koden. Så kommer du på listen igen, og den, der oprettede familien, kan fjerne den gamle række.','Verliert das Handy die Familie, kannst du mit dem Code erneut beitreten. Dann stehst du wieder auf der Liste, und wer die Familie gegründet hat, kann die alte Zeile entfernen.'],
@@ -1579,7 +1583,7 @@ function gift(){
 }
 
 function start(n,o){
-  o=o||{};isDaily=!!o.daily;
+  o=o||{};const wasDaily=isDaily&&!ended;isDaily=!!o.daily;if(wasDaily&&!isDaily)setTimeout(()=>dailyConsole(),0);
   if(!isDaily&&save.last!==n){save.last=n;try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}}
   endScreen=null;bonusPts=0;inBonus=false;floats=[];if(tipOn){tipEl.hidden=true;tipOn=false;tipKey=null;if(tipHl){tipHl.classList.remove('hl');tipHl=null}}
   L=isDaily?o.daily.baseN:n;cfg=isDaily?o.daily:makeLevel(n);nc=cfg.nc;mask=cfg.mask;jel=cfg.jel.map(r=>r.slice());box=cfg.box.map(r=>r.slice());lock=cfg.lock.map(r=>r.slice());
@@ -1638,7 +1642,7 @@ fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden'){flushSave();musicStop()}else musicStart()});
 window.addEventListener('pagehide',flushSave);
 if(!FAST)setInterval(gift,20000);
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
