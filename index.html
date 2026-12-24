@@ -137,7 +137,7 @@ const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 
 const N=8,cvs=$('board'),g=cvs.getContext('2d'),wrap=$('wrap');
 const COL=[['#ff8da0','#ee1d48','#8a0a23'],['#ffcd85','#ff8a1c','#9a4300'],['#fff3a0','#ffcf00','#9a7300'],['#9ff7ab','#20c049','#0b6624'],['#9dcdff','#2a7bff','#0b3a8f'],['#e2b2ff','#9a3cff','#4c1194']];
 let W=320,S=40,dpr=1,sprites={},icons={};
-const stats={sp:0,made:0,best:0};let bonusPts=0,tipOn=false,endScreen=null;
+const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
 const VER='2.0 test';
 const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1},tut:{},giftL:0});
@@ -360,7 +360,7 @@ function typeOf(n){
 const RATE={pts:{5:750,6:480},col:{5:2.0,6:1.05}};
 /* træk en simpel bot bruger (median) for hver gelé-form: [enkelt 5 farver, enkelt 6 farver, dobbelt 5, dobbelt 6] */
 const JN={small:[8,9,12,16],center:[11,14,17,25],diamond:[12,24,22,44],top:[21,30,34,46],checker:[18,24,24,45],ring:[15,27,21,38],cross:[25,30,37,44],rows:[24,60,44,100]};
-const SLACK=[1.65,1.35,1.04,1.5],STARF=[1,1.45];
+const SLACK=[1.65,1.35,1.04,1.5],STARF=[1,1.25];
 function makeLevel(n){
   const c={n},h=n<=HAND.length?HAND[n-1]:null,R=rng(n*7919+3);
   c.nc=n<=12?5:6;c.type=typeOf(n);
@@ -411,9 +411,10 @@ function makeLevel(n){
   // stjerner: 1 = klaret; 2 og 3 kræver point (Sukkerstorm-bonus tæller kun delvist)
   c.mv=RATE.pts[c.nc]*k64;
   const base=c.type==='score'?c.target:need*c.mv;
-  c.s1=c.type==='score'?c.target:Math.round(base*.6/50)*50;
-  c.s2=Math.round((base*1.05+Math.max(1,c.moves-need)*c.mv*.6*STARF[0])/50)*50;
-  c.s3=Math.round((base*1.2+Math.max(2,c.moves-need*.6)*c.mv*.6*STARF[1])/50)*50;
+  const lf=Math.max(1,c.moves-need);
+  c.s1=c.type==='score'?c.target:Math.round(base*.35/50)*50;
+  c.s2=Math.max(c.s1+250,Math.round((base*STARF[0]+lf*BONUS_PTS*.4)/50)*50);
+  c.s3=Math.max(c.s2+250,Math.round((base*STARF[1]+lf*BONUS_PTS*.9)/50)*50);
   return c;
 }
 /* tutorial-forudplaceringer: [celler med farve X], [trækket], [celler der ikke må være X] */
@@ -523,7 +524,7 @@ function gravity(){
 function commonColor(){const n=Array(6).fill(0);grid.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]++}));return n.indexOf(Math.max(...n))}
 let hitJ=0;
 function hitCell(r,c,p){
-  score+=60*combo;
+  if(!inBonus)score+=60*combo;
   if(goal&&p.c>=0&&goal[p.c]>0)goal[p.c]--;
   if(jel[r][c]>0){jel[r][c]--;hitJ++}
   const col=p.c>=0?COL[p.c][1]:'#fff';
@@ -572,7 +573,7 @@ function resolveRuns(runs,pref){
   blast(clear,keep,true);
   sfx('pop',combo);
   for(const gr of Object.values(groups)){let sx=0,sy=0,n=0;const seen=new Set();gr.forEach(ru=>ru.cells.forEach(([r,c])=>{const k=r*N+c;if(!seen.has(k)){seen.add(k);sx+=c;sy+=r;n++}}));floatPts(sx/n+.5,sy/n+.5,n*60*combo)}
-  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;score+=sp==='b'?400:200;stats.made++});
+  pend.forEach(([p,sp])=>{p.s=sp;if(sp==='b')p.c=-1;p.sc=1.35;if(!inBonus)score+=sp==='b'?400:200;stats.made++});
   if(pend.length){sfx('make');vib(20)}
 }
 function comboSet(pa,pb,b,a){
@@ -638,23 +639,29 @@ const jellyLeft=()=>jel.reduce((s,row)=>s+row.filter(v=>v>0).length,0);
 function done(){if(cfg.type==='score')return score>=cfg.target;if(cfg.type==='collect')return Object.values(goal).every(v=>v<=0);return jellyLeft()===0}
 async function check(){
   if(ended)return;
-  if(done()){cfg.doneAt=cfg.moves-moves;cfg.preBonus=score;cfg.left=moves;ended=true;busy=true;tool=null;await bonus();busy=false;win()}
+  if(done()){cfg.doneAt=cfg.moves-moves;cfg.preBonus=score;ended=true;busy=true;tool=null;await bonus();busy=false;win()}
   else if(moves<=0){ended=true;tool=null;lose()}
 }
-const starScore=()=>cfg&&cfg.doneAt!=null?Math.round(cfg.preBonus+cfg.left*cfg.mv*.6):score;
+/* Ét resultat bruges overalt: point (inkl. Sukkerstorm-bonus) -> bjælke, markører, stjerner og mønter.
+   Sukkerstorm-bonus: hvert resterende træk giver præcis BONUS_PTS point; slik der ryddes under bonussen giver ingen ekstra point. */
+const starsFor=v=>done()?1+(v>=cfg.s2)+(v>=cfg.s3):0;
 async function bonus(){
-  const s0=score;
+  inBonus=true;const s0=score;
   if(moves>0){banner('Sukkerstorm!');await wait(700)}
   while(moves>0){
     const n=Math.min(moves,3),set=new Set();moves-=n;
-    for(let i=0;i<n;i++){const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0)cand.push([r,c])}if(!cand.length)break;const[r,c]=cand[ri(cand.length)];grid[r][c].s=Math.random()<.5?'h':'v';set.add(r*N+c)}
-    ui();await wait(250);combo=1;blast(set);await after();await cascade();bonusPts=score-s0;
+    for(let i=0;i<n;i++){
+      const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0)cand.push([r,c])}
+      score+=BONUS_PTS;
+      if(!cand.length)continue;const[r,c]=cand[ri(cand.length)];grid[r][c].s=Math.random()<.5?'h':'v';set.add(r*N+c);floatPts(c+.5,r+.5,BONUS_PTS);
+    }
+    bonusPts=score-s0;ui();await wait(250);combo=1;if(set.size){blast(set,null,true);await after();await cascade()}
   }
   for(let i=0;i<10;i++){
     const set=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&grid[r][c].s)set.add(r*N+c);
-    if(!set.size)break;combo=1;blast(set);await after();await cascade();bonusPts=score-s0;
+    if(!set.size)break;combo=1;blast(set,null,true);await after();await cascade();
   }
-  bonusPts=score-s0;ui();
+  bonusPts=score-s0;inBonus=false;ui();
 }
 
 /* ---------- visning ---------- */
@@ -662,8 +669,8 @@ function banner(t){const b=$('banner');b.textContent=t;b.classList.add('show');c
 function ui(){
   $('lv').textContent=L;$('mv').textContent=Math.max(0,moves);$('mvp').classList.toggle('low',moves<=5);
   $('sc').textContent=fmt(score);
-  const ss=starScore();$('fill').style.width=Math.min(100,ss/cfg.s3*100)+'%';
-  [['st1',cfg.s1],['st2',cfg.s2],['st3',cfg.s3]].forEach(([id,v],i)=>{const e=$(id);e.style.left=(i===2?97:v/cfg.s3*100)+'%';e.classList.toggle('on',i===0?done():ss>=v)});
+  $('fill').style.width=Math.min(100,score/cfg.s3*100)+'%';
+  [['st1',cfg.s1],['st2',cfg.s2],['st3',cfg.s3]].forEach(([id,v],i)=>{const e=$(id);e.style.left=Math.min(100,v/cfg.s3*100)+'%';e.classList.toggle('on',i===0?done():done()&&score>=v)});
   const gEl=$('goal');let gh;
   if(cfg.type==='score')gh=`<span class="lbl">Nå</span><span class="it">${fmt(cfg.target)}</span>`;
   else if(cfg.type==='collect')gh='<span class="lbl">Saml</span>'+Object.keys(goal).map(c=>`<span class="it"><img alt="" src="${icon(+c)}">${goal[c]>0?goal[c]:'✓'}</span>`).join('');
@@ -816,12 +823,12 @@ function open(html){card.innerHTML=html;modal.classList.add('open')}
 function close(){modal.classList.remove('open')}
 function stars(n){return'<div class="stars">'+[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'on':''}" style="animation-delay:${i*.2}s"`)).join('')+'</div>'}
 function win(){
-  const ss=starScore(),st=1+(ss>=cfg.s2)+(ss>=cfg.s3),first=!save.stars[L],prev=save.stars[L]||0;
+  const st=Math.max(1,starsFor(score)),first=!save.stars[L],prev=save.stars[L]||0;
   let coins=10+st*10+(first?20:0)+(st===3&&prev<3?25:0),extra='';
   if(first&&L%5===0){const ks=Object.keys(BOOST),k=ks[ri(ks.length)];save.inv[k]++;extra=`<p>Skattekiste! Du fik en ekstra ${BOOST[k].n}.</p>`}
   save.coins+=coins;save.stars[L]=Math.max(prev,st);save.max=Math.max(save.max,L+1);persist();coinsUI();renderBoost();
   sfx('win');setTimeout(()=>sfx('coin'),600);vib([30,50,30]);
-  endScreen=()=>open(`<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button></div><div class="btns"><button data-a="again">Spil igen</button><button class="main" data-a="next">Næste bane</button></div>`);
+  endScreen=()=>open(`<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point${bonusPts?`<br><small style="opacity:.7">heraf Sukkerstorm-bonus ${fmt(bonusPts)}</small>`:''}</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button></div><div class="btns"><button data-a="again">Spil igen</button><button class="main" data-a="next">Næste bane</button></div>`);
   endScreen();ui();
 }
 function missing(){
@@ -990,7 +997,7 @@ function gift(){
 
 function start(n){
   if(save.last!==n){save.last=n;try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}}
-  endScreen=null;bonusPts=0;floats=[];if(tipOn){tipEl.hidden=true;tipOn=false;tipKey=null;if(tipHl){tipHl.classList.remove('hl');tipHl=null}}
+  endScreen=null;bonusPts=0;inBonus=false;floats=[];if(tipOn){tipEl.hidden=true;tipOn=false;tipKey=null;if(tipHl){tipHl.classList.remove('hl');tipHl=null}}
   L=n;cfg=makeLevel(n);nc=cfg.nc;mask=cfg.mask;jel=cfg.jel.map(r=>r.slice());
   moves=cfg.moves;score=0;ended=false;busy=false;sel=null;hint=null;parts=[];fx=[];dying=[];combo=1;
   goal=cfg.type==='collect'?{...cfg.items}:null;tool=null;bgDirty=need=true;
@@ -1024,7 +1031,7 @@ const ro=new ResizeObserver(size);ro.observe(wrap);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?save.last:save.max);requestAnimationFrame(frame);cloudLoad();
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true});
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,check,win,lose,useHammer,makeLevel,starScore,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
