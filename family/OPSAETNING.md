@@ -73,7 +73,7 @@ Sæt `/api/health` bag på adressen og åbn den i browseren, fx
 
 ## 10. Sæt adressen ind i spillet
 1. Åbn `index.html` (fx på GitHub: tryk på filen → blyanten **Edit this file**).
-2. Søg efter `FAMILY_API_URL` (det står ca. 190 linjer nede, i kassen "FAMILIE-RANGLISTE").
+2. Søg efter `FAMILY_API_URL` (det står ca. 200 linjer nede, i kassen "FAMILIE-RANGLISTE").
 3. Ret linjen, så den bliver
    `const FAMILY_API_URL = "https://sukkerstorm-family.DIT-NAVN.workers.dev";`
    Uden `/api/health` til sidst. Der må ikke stå andet end adressen – ingen nøgler eller koder.
