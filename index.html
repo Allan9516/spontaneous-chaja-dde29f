@@ -511,6 +511,55 @@ function size(){
 }
 
 /* ---------- skærme ---------- */
+
+/* ---------- sprog: dansk / tysk ---------- */
+const DE_EX={'Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
+'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
+'Du fik:':'Du hast bekommen:','Du har':'Du hast','Hentet!':'Geladen!','Dagens gave':'Geschenk des Tages','Ikke flere træk':'Keine Züge mehr','Prøv igen':'Nochmal','Spil igen':'Nochmal spielen','Næste bane':'Nächstes Level',
+'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
+'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
+'Lækkert!':'Lecker!','Sukkersødt!':'Zuckersüß!','Blander…':'Mische…','Tryk på et slik':'Tippe auf ein Bonbon','Striber!':'Streifen!','Regnbuekugle!':'Regenbogenkugel!','Indsæt kode her':'Code hier einfügen','Butik ':'Shop'};
+const DE_PH=[
+['Knus ét slik – koster ikke et træk','Zerschlage ein Bonbon – kostet keinen Zug'],['Bland hele brættet','Mische das ganze Spielfeld'],['Gør 3 tilfældige slik stribede','Macht 3 zufällige Bonbons gestreift'],
+['Giver 3 ekstra træk midt i en bane','Gibt 3 extra Züge mitten im Level'],['Gør et tilfældigt slik til en regnbuekugle','Macht ein zufälliges Bonbon zur Regenbogenkugel'],
+['2–4 tilfældige boostere – måske med mønter i','2–4 zufällige Booster – vielleicht mit Münzen'],['Det almindelige blanke slik','Die normalen glänzenden Bonbons'],['Slibede sten med glimt','Geschliffene Steine mit Funkeln'],
+['Bløde, lyse farver','Sanfte, helle Farben'],['Selvlysende slik i mørket','Leuchtende Bonbons im Dunkeln'],
+['Tjen mønter ved at klare baner – flere stjerner giver flere mønter.','Verdiene Münzen, indem du Level schaffst – mehr Sterne bringen mehr Münzen.'],
+['Der er uendeligt mange – klar en for at låse den næste op.','Es gibt unendlich viele – schaffe eins, um das nächste freizuschalten.'],
+['Gemmer kun på denne enhed','Speichert nur auf diesem Gerät'],['Gemt på din Claude-konto','Gespeichert in deinem Claude-Konto'],['Kunne ikke gemme online lige nu','Online-Speichern geht gerade nicht'],
+['Du manglede lidt! Køb 5 ekstra træk for 60 mønter, eller prøv banen igen.','Fast geschafft! Kaufe 5 extra Züge für 60 Münzen oder versuche das Level nochmal.'],
+['+5 træk · 60','+5 Züge · 60'],['Velkommen tilbage! Kom igen i morgen for en ny gave.','Willkommen zurück! Komm morgen wieder für ein neues Geschenk.'],['+1 hammer','+1 Hammer'],
+['Kopiér koden og gem den, fx i Noter. Med koden kan du hente bane, stjerner, mønter og boostere tilbage – også på en anden telefon.','Kopiere den Code und speichere ihn, z. B. in Notizen. Mit dem Code bekommst du Level, Sterne, Münzen und Booster zurück – auch auf einem anderen Handy.'],
+['Hent fra en kode (erstatter det, du har nu):','Aus einem Code laden (ersetzt deinen jetzigen Stand):'],['Koden virker ikke – tjek at du har det hele med.','Der Code funktioniert nicht – prüfe, ob er vollständig ist.'],
+['Kopieret! Gem den fx i Noter.','Kopiert! Speichere ihn z. B. in Notizen.'],['Markér teksten og kopiér den selv.','Markiere den Text und kopiere ihn selbst.'],
+['Din backup-kode','Dein Backup-Code'],['Indsæt backup-kode','Backup-Code einfügen']];
+const deW=w=>DE_EX[w]||w;
+const DE_RX=[[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
+[/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
+[/^(\d+) × (.+)$/g,(m,n,a)=>n+' × '+deW(a)],[/\+(\d+) mønter/g,'+$1 Münzen'],[/ · har (\d+)/g,' · du hast $1']];
+let lang='da';try{lang=localStorage.getItem('ss-lang')||(/^de/i.test(navigator.language||'')?'de':'da')}catch(e){lang=/^de/i.test(navigator.language||'')?'de':'da'}
+function trText(t){
+  if(lang!=='de')return t;const tr=t.trim();if(!tr)return t;
+  if(DE_EX[tr]!==undefined)return t.replace(tr,DE_EX[tr]);
+  let o=t;for(const[a,b]of DE_PH)if(o.includes(a))o=o.split(a).join(b);
+  for(const[r,f]of DE_RX)o=o.replace(r,f);return o;
+}
+function trNode(n){
+  if(n.nodeType===3){
+    if(n._da!==undefined&&n.nodeValue!==n._de)n._da=undefined;
+    const src=n._da!==undefined?n._da:n.nodeValue,v=trText(src);
+    if(v!==src){n._da=src;n._de=v}else n._da=undefined;
+    if(n.nodeValue!==v)n.nodeValue=v;return;
+  }
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+  for(const a of['placeholder','aria-label']){if(!n.hasAttribute(a))continue;const k='da_'+a;if(n[k]===undefined)n[k]=n.getAttribute(a);n.setAttribute(a,trText(n[k]))}
+  if(n.tagName==='TEXTAREA')return;
+  for(const c of n.childNodes)trNode(c);
+}
+function setLang(l){lang=l==='de'?'de':'da';try{localStorage.setItem('ss-lang',lang)}catch(e){}document.documentElement.lang=lang;trNode(document.body)}
+const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});
+trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+document.documentElement.lang=lang;trNode(document.body);
 const modal=$('modal'),card=$('card');
 function open(html){card.innerHTML=html;modal.classList.add('open')}
 function close(){modal.classList.remove('open')}
@@ -518,7 +567,7 @@ function stars(n){return'<div class="stars">'+[0,1,2].map(i=>STAR.replace('<svg'
 function win(){
   const st=1+(score>=cfg.s2)+(score>=cfg.s3),first=!save.stars[L],prev=save.stars[L]||0;
   let coins=10+st*10+(first?20:0)+(st===3&&prev<3?25:0),extra='';
-  if(first&&L%5===0){const ks=Object.keys(BOOST),k=ks[ri(ks.length)];save.inv[k]++;extra=`<p>Skattekiste! Du fik en ekstra ${BOOST[k].n.toLowerCase()}.</p>`}
+  if(first&&L%5===0){const ks=Object.keys(BOOST),k=ks[ri(ks.length)];save.inv[k]++;extra=`<p>Skattekiste! Du fik en ekstra ${BOOST[k].n}.</p>`}
   save.coins+=coins;save.stars[L]=Math.max(prev,st);save.max=Math.max(save.max,L+1);persist();coinsUI();renderBoost();
   open(`<h2>Bane ${L} klaret!</h2>${stars(st)}<p>${fmt(score)} point</p><div class="reward">+${coins} <i class="ci"></i></div>${extra}<div class="btns"><button data-a="again">Spil igen</button><button class="main" data-a="next">Næste bane</button></div>`);
 }
@@ -530,7 +579,7 @@ function levels(){
   if(busy)return;
   const from=Math.max(1,save.max-299),btn=[];
   for(let i=from;i<=save.max;i++)btn.push(`<button data-lv="${i}" class="${i===L?'cur':''}">${i}<small>${'★'.repeat(save.stars[i]||0)}</small></button>`);
-  open(`<h2>Baner</h2><p>Der er uendeligt mange – klar en for at låse den næste op.</p><p style="font-size:13px;opacity:.7">${sync}</p><div class="lv" id="lvl">${btn.join('')}</div><div class="btns"><button data-a="again">Genstart bane ${L}</button><button data-a="backup">Backup</button><button data-a="close">Luk</button></div>`);
+  open(`<h2>Baner</h2><p>Der er uendeligt mange – klar en for at låse den næste op.</p><p style="font-size:13px;opacity:.7">${sync}</p><div class="lv" id="lvl">${btn.join('')}</div><div class="btns"><button data-a="again">Genstart bane ${L}</button><button data-a="backup">Backup</button><button data-a="close">Luk</button></div><div class="btns"><button data-lang="da" class="${lang==='da'?'main':''}">Dansk</button><button data-lang="de" class="${lang==='de'?'main':''}">Deutsch</button></div>`);
   const l=$('lvl');l.scrollTop=l.scrollHeight;
 }
 card.addEventListener('click',e=>{
@@ -544,6 +593,7 @@ card.addEventListener('click',e=>{
   else if(a==='copy'){const t=$('bcode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>$('bmsg').textContent='Kopieret! Gem den fx i Noter.',()=>$('bmsg').textContent='Markér teksten og kopiér den selv.')}catch(_){$('bmsg').textContent='Markér teksten og kopiér den selv.'}}
   else if(a==='restore'){const d=readCode($('bin').value);if(!d){$('bmsg2').textContent='Koden virker ikke – tjek at du har det hele med.';return}
     save=Object.assign(DEF(),d);fixSave();sprites={};icons={};save.at=Date.now();persist();applyTheme();coinsUI();start(save.max);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${save.max} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
+  else if(b.dataset.lang){setLang(b.dataset.lang);levels()}
   else if(b.dataset.tab)shop(b.dataset.tab);
   else if(a==='bag')openBag();
   else if(b.dataset.buy){const k=b.dataset.buy;if(save.coins>=BOOST[k].p){save.coins-=BOOST[k].p;save.inv[k]++;persist();coinsUI();renderBoost();shop()}}
