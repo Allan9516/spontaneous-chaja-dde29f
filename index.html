@@ -158,7 +158,7 @@ let W=320,S=40,dpr=1,sprites={},icons={};
 const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
 let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
-const VER='2.0';
+const VER='2.0.1';
 const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1},tut:{},giftL:0,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
@@ -171,15 +171,26 @@ const THEMES={berry:{n:'Hindbær',p:0,bg:'#ffd3e2',dk:'#1d1220',tray:'#1d5866'},
 const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
 const SKINS={classic:{n:'Klassisk',d:'Det almindelige blanke slik',p:0},gem:{n:'Ædelsten',d:'Slibede sten med glimt',p:400},pastel:{n:'Pastel',d:'Bløde, lyse farver',p:600},neon:{n:'Neon',d:'Selvlysende slik i mørket',p:1000}};
 const BAG={n:'Lykkepose',d:'1–3 tilfældige boostere – måske med mønter i',p:150};
-const dayOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const localDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let cphFmt=null;try{cphFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){}
+/* dagsskift følger altid dansk tid (Europe/Copenhagen), uanset enhedens tidszone */
+const dayOf=d=>{if(cphFmt){try{const o={};cphFmt.formatToParts(d).forEach(x=>o[x.type]=x.value);if(o.year&&o.month&&o.day)return o.year+'-'+o.month+'-'+o.day}catch(e){}}return localDay(d)};
 const today=()=>dayOf(new Date());
 function giftTaken(){
   const t=today();if(save.gift===t)return true;
   if(!save.giftL&&save.gift){const a=new Date(save.at||0);if(dayOf(a)===t&&a.toISOString().slice(0,10)===save.gift)return true}
   return false;
 }
-let cloudRef=null,saving=false,dirty=false,sync='Gemmer kun på denne enhed';
-function persist(){save.at=Date.now();try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}cloudSave()}
+let cloudDone=false,cloudRef=null,saving=false,dirty=false,sync='Gemmer kun på denne enhed';
+function persist(){clearTimeout(softT);clearTimeout(cloudT);softT=cloudT=null;save.at=Date.now();try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}cloudSave()}
+/* løbende gemning af missionsfremgang og statistik: lokalt efter 1,5 s, i skyen højst ca. hvert 20. sekund, og straks når spillet skjules eller lukkes */
+let softT=null,cloudT=null;
+function saveSoon(){
+  if(FAST||softT)return;
+  softT=setTimeout(()=>{softT=null;save.at=Date.now();try{localStorage.setItem('sukkerstorm',JSON.stringify(save))}catch(e){}
+    if(!cloudT)cloudT=setTimeout(()=>{cloudT=null;cloudSave()},20000)},1500);
+}
+function flushSave(){if(!softT&&!cloudT)return;persist()}
 async function cloudSave(){
   if(!cloudRef)return;if(saving){dirty=true;return}saving=true;
   try{await cloudRef.set({max:save.max,stars:save.stars,coins:save.coins,inv:save.inv,themes:save.themes,theme:save.theme,skins:save.skins,skin:save.skin,gift:save.gift,at:save.at,last:save.last,opt:save.opt,tut:save.tut,giftL:save.giftL,cal:save.cal,dm:save.dm,st:save.st});sync='Gemt på din Claude-konto'}catch(e){sync='Kunne ikke gemme online lige nu'}
@@ -215,7 +226,7 @@ async function cloudLoad(){
     const ds=(d&&d.stars)||{};
     if(!d||save.at>(+d.at||0)||save.max>(+d.max||1)||Object.keys(save.stars).some(k=>save.stars[k]>(+ds[k]||0)))cloudSave();
   }catch(e){cloudRef=cloudRef||null}
-  finally{fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
+  finally{cloudDone=true;fixSave();$('boost')._h=null;applyTheme();coinsUI();renderBoost();setTimeout(gift,400)}
 }
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const FAST=!!window.__SSFAST;
@@ -554,7 +565,7 @@ function findMove(){
     for(const[dr,dc]of[[0,1],[1,0]]){
       const r2=r+dr,c2=c+dc,q=grid[r2]&&grid[r2][c2];if(!q||lock[r2][c2])continue;
       if(p.c===-2&&q.c===-2)continue;
-      if(p.s==='b'||q.s==='b'||(p.s&&q.s))return[{r,c},{r:r2,c:c2}];
+      if((p.s==='b'||q.s==='b'||(p.s&&q.s))&&p.c!==-2&&q.c!==-2)return[{r,c},{r:r2,c:c2}];
       grid[r][c]=q;grid[r2][c2]=p;const ok=matchAt(r,c)||matchAt(r2,c2);grid[r][c]=p;grid[r2][c2]=q;
       if(ok)return[{r,c},{r:r2,c:c2}];
     }
@@ -624,7 +635,7 @@ function collectIng(){let got=0;for(let c=0;c<N;c++){const e=exitRow(c);if(e>0&&
 function commonColor(){const n=Array(6).fill(0);grid.forEach(row=>row.forEach(p=>{if(p&&p.c>=0)n[p.c]++}));return n.indexOf(Math.max(...n))}
 let hitJ=0;const unlockedNow=new Set(),unlocked=k=>unlockedNow.has(k);
 function hitCell(r,c,p){
-  if(!inBonus){score+=60*combo;save.st.candy++;mis('candy',1)}
+  if(!inBonus){score+=60*combo;save.st.candy++;mis('candy',1);saveSoon()}
   if(goal&&p.c>=0&&goal[p.c]>0)goal[p.c]--;
   if(jel[r][c]>0){jel[r][c]--;hitJ++;if(!inBonus)mis('jelly',1)}
   const col=p.c>=0?COL[p.c][1]:'#fff';
@@ -729,7 +740,7 @@ async function reshuffle(){
   await settle();
 }
 async function trySwap(a,b){
-  if(busy||ended)return;
+  if(busy||ended||tipOn)return;
   const pa=grid[a.r][a.c],pb=grid[b.r][b.c];if(!pa||!pb)return;
   if(lock[a.r][a.c]||lock[b.r][b.c]){sfx('bad');sel=null;banner('Låst!');return}
   busy=true;sel=null;hint=null;lastAct=Date.now();sfx('swipe');
@@ -883,7 +894,7 @@ const DE_EX={'Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Bu
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
 'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
 'Lækkert!':'Lecker!','Sukkersødt!':'Zuckersüß!','Blander…':'Mische…','Tryk på et slik':'Tippe auf ein Bonbon','Striber!':'Streifen!','Regnbuekugle!':'Regenbogenkugel!','Indsæt kode her':'Code hier einfügen','Butik ':'Shop',
-'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich','Mål':'Ziele','Knus kasser':'Kisten knacken','Få kirsebær ned':'Kirschen runterbringen','Lav specialslik':'Spezialbonbons machen','Låst!':'Gesperrt!',
+'Spring over':'Überspringen','Indstillinger':'Einstellungen','Lyd':'Ton','Sprog':'Sprache','Til':'An','Fra':'Aus','Sådan spiller du':'So wird gespielt','Du manglede:':'Dir fehlten:','Sødt!':'Süß!','Slikstorm!':'Bonbonsturm!','Ikke muligt nu':'Gerade nicht möglich','Sukkerstorm!':'Zuckersturm!','Mål':'Ziele','Knus kasser':'Kisten knacken','Få kirsebær ned':'Kirschen runterbringen','Lav specialslik':'Spezialbonbons machen','Låst!':'Gesperrt!',
 'Kasser':'Kisten','Lakridslås':'Lakritzschloss','Ikke klaret endnu':'Noch nicht geschafft','Dine bedste stjerner':'Deine besten Sterne','Dagens missioner':'Tägliche Missionen','Statistik':'Statistik',
 'Baner klaret':'Level geschafft','Slik fjernet':'Bonbons entfernt','Specialslik lavet':'Spezialbonbons gemacht','Bedste kæde':'Beste Kette','Stjerner i alt':'Sterne insgesamt','Vis tidligere baner':'Frühere Level zeigen',
 'Slikskoven':'Bonbonwald','Karamelbjergene':'Karamellberge','Gelésøen':'Geleesee','Chokoladedalen':'Schokoladental','Lakridsmosen':'Lakritzmoor','Marcipanbyen':'Marzipanstadt','Skumfiduskysten':'Marshmallowküste',
@@ -926,7 +937,7 @@ const DE_PH=[
 ['Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L/T-Form oder 5 in einer Reihe.'],
 ['Nye missioner hver dag ved midnat.','Neue Missionen jeden Tag um Mitternacht.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
 const deW=w=>DE_EX[w]||w;
-const DE_RX=[[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
+const DE_RX=[[/heraf Sukkerstorm-bonus ([\d.]+)/g,'davon Zuckersturm-Bonus $1'],[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
 [/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
 [/^(\d+) × (.+)$/g,(m,n,a)=>n+' × '+deW(a)],[/\+(\d+) mønter/g,'+$1 Münzen'],[/ · har (\d+)/g,' · du hast $1']];
 let lang='da';try{lang=localStorage.getItem('ss-lang')||(/^de/i.test(navigator.language||'')?'de':'da')}catch(e){lang=/^de/i.test(navigator.language||'')?'de':'da'}
@@ -956,7 +967,7 @@ document.documentElement.lang=lang;langBtn();trNode(document.body);
 $('bLang').onclick=()=>{setLang(lang==='de'?'da':'de');banner(lang==='de'?'Deutsch':'Dansk')};
 const modal=$('modal'),card=$('card');
 function open(html,big){card.innerHTML=html;card.classList.toggle('big',!!big);card.scrollTop=0;modal.classList.add('open')}
-function close(){modal.classList.remove('open')}
+function close(){modal.classList.remove('open');setTimeout(gift,350)}
 function stars(n){return'<div class="stars">'+[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'on':''}" style="animation-delay:${i*.2}s"`)).join('')+'</div>'}
 function win(){
   const st=Math.max(1,starsFor(score)),first=!save.stars[L],prev=save.stars[L]||0;
@@ -1036,7 +1047,7 @@ function missionsNow(){
   while(k.length<3){const x=pool[Math.floor(R()*pool.length)];if(!k.includes(x))k.push(x)}
   save.dm={d:t,k,v:k.map((x,i)=>MIS[x][1][i]),p:[0,0,0],g:[0,0,0]};return save.dm;
 }
-function mis(k,a){if(FAST)return;const d=missionsNow();d.k.forEach((x,i)=>{if(x!==k||d.g[i])return;d.p[i]=k==='combo'?Math.max(d.p[i],a):Math.min(d.v[i],d.p[i]+a)})}
+function mis(k,a){if(FAST)return;saveSoon();const d=missionsNow();d.k.forEach((x,i)=>{if(x!==k||d.g[i])return;d.p[i]=k==='combo'?Math.max(d.p[i],a):Math.min(d.v[i],d.p[i]+a)})}
 const misReady=()=>{const d=missionsNow();return d.k.some((x,i)=>!d.g[i]&&d.p[i]>=d.v[i])};
 function missionsUI(){
   const d=missionsNow();
@@ -1064,7 +1075,7 @@ card.addEventListener('click',e=>{
   else if(a==='backup')backup();
   else if(a==='copy'){const t=$('bcode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>$('bmsg').textContent='Kopieret! Gem den fx i Noter.',()=>$('bmsg').textContent='Markér teksten og kopiér den selv.')}catch(_){$('bmsg').textContent='Markér teksten og kopiér den selv.'}}
   else if(a==='restore'){const d=readCode($('bin').value);if(!d){$('bmsg2').textContent='Koden virker ikke – tjek at du har det hele med.';return}
-    save=Object.assign(DEF(),d);fixSave();sprites={};icons={};save.at=Date.now();persist();applyTheme();coinsUI();start(save.max);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${save.max} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
+    save=Object.assign(DEF(),d);fixSave();sprites={};icons={};const tg=save.last>=1&&save.last<=save.max?save.last:save.max;save.at=Date.now();persist();applyTheme();coinsUI();start(tg);$('bmsg2').textContent='';open(`<h2>Hentet!</h2><p>Du er tilbage på bane ${tg} med ${fmt(save.coins)} mønter.</p><div class="btns"><button class="main" data-a="close">Spil</button></div>`)}
   else if(b.dataset.lang){setLang(b.dataset.lang);if(b.dataset.from==='set')settings();else levels()}
   else if(b.dataset.tab)shop(b.dataset.tab);
   else if(a==='bag')openBag();
@@ -1125,6 +1136,8 @@ function renderBoost(){
 $('boost').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;
   if(busy||ended)return;
+  if(tipOn&&tipKey!=='boost')return;
+  if(tipKey==='boost')hideTip(false);
   if(!save.inv[k]){shop();return}
   if(k==='hammer'){tool=tool==='hammer'?null:'hammer';sel=null;if(tool)banner('Tryk på et slik');renderBoost();return}
   if(tipKey==='boost')hideTip(false);
@@ -1195,7 +1208,7 @@ function backup(){
 }
 const CAL=[{c:50},{b:'hammer'},{c:75},{b:'shuffle'},{c:100},{b:'stripe'},{c:150,b:'bomb'}];
 function gift(){
-  if(giftTaken()||modal.classList.contains('open')||tipOn||FAST)return;
+  if(!cloudDone||giftTaken()||modal.classList.contains('open')||tipOn||busy||FAST)return;
   const i=save.cal%7,r=CAL[i];
   save.gift=today();save.giftL=1;save.cal++;if(r.c)save.coins+=r.c;if(r.b)save.inv[r.b]++;persist();coinsUI();renderBoost();sfx('coin');
   const days=CAL.map((x,k)=>`<div class="${k<i?'got':k===i?'now':''}"><b>Dag ${k+1}</b>${x.b?ico(x.b):''}${x.c?`<span><i class="ci"></i>${x.c}</span>`:''}</div>`).join('');
@@ -1220,7 +1233,7 @@ function start(n){
 /* ---------- input: swipe eller tryk-tryk ---------- */
 let down=null;
 const cellAt=(e,any)=>{const b=cvs.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);return r>=0&&r<N&&c>=0&&c<N&&(grid[r][c]||any&&box[r][c]>0)?{r,c}:null};
-cvs.addEventListener('pointerdown',e=>{if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;const p=cellAt(e,tool==='hammer');if(!p)return;if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c===-2){banner('Ikke muligt nu');return}useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointerdown',e=>{if(tipOn)return;if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;const p=cellAt(e,tool==='hammer');if(!p)return;if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c===-2){banner('Ikke muligt nu');return}useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cs=cvs.getBoundingClientRect().width/N;
   if(Math.hypot(dx,dy)<cs*.35)return;
@@ -1236,10 +1249,11 @@ cvs.addEventListener('pointerup',()=>{
 cvs.addEventListener('pointercancel',()=>{down=null});
 let kb=null;
 document.addEventListener('keydown',e=>{
+  const el=document.activeElement;if((e.key==='Enter'||e.key===' ')&&el&&el!==document.body&&el.closest&&el.closest('button,a,input,textarea,select,summary,[tabindex],[contenteditable="true"]'))return;
   if(modal.classList.contains('open')){if(e.key==='Escape')close();return}
   if(tipOn){if(e.key==='Enter'||e.key==='Escape'){hideTip(false);e.preventDefault()}return}
   const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
-  if(d){e.preventDefault();if(!kb)kb={r:3,c:3};else kb={r:Math.max(0,Math.min(N-1,kb.r+d[0])),c:Math.max(0,Math.min(N-1,kb.c+d[1]))};need=true;return}
+  if(d){e.preventDefault();if(el&&el!==document.body&&el.blur)el.blur();if(!kb)kb={r:3,c:3};else kb={r:Math.max(0,Math.min(N-1,kb.r+d[0])),c:Math.max(0,Math.min(N-1,kb.c+d[1]))};need=true;return}
   if(e.key==='Enter'||e.key===' '){
     e.preventDefault();if(ended&&endScreen&&!busy){endScreen();return}if(!kb||busy||ended)return;
     const p={r:kb.r,c:kb.c};
@@ -1255,8 +1269,10 @@ const ro=new ResizeObserver(size);ro.observe(wrap);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 {const ICON='data:image/png;base64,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';const t=new Image();t.onerror=()=>{['ic1','ic2'].forEach(id=>{const l=$(id);if(l)l.href=ICON})};t.src='icon.png'}
 fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?save.last:save.max);requestAnimationFrame(frame);cloudLoad();
-document.addEventListener('visibilitychange',()=>{lastT=0;need=true});
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden')flushSave()});
+window.addEventListener('pagehide',flushSave);
+if(!FAST)setInterval(gift,20000);
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
