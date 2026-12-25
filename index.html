@@ -34,6 +34,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 Fredoka,ui
 .goal .lbl{width:100%;font-size:13px;opacity:.7;font-weight:500}
 .it{display:inline-flex;align-items:center;gap:4px;font-size:22px;font-weight:700}
 .it img{width:30px;height:30px}
+.oimg{position:relative;display:inline-block;line-height:0;margin-right:5px}.oimg img{display:block}
+.oimg .obdg{position:absolute;right:-6px;bottom:-5px;background:#3a0d24;color:#fff;font:700 10px/13px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 3px;border-radius:7px;border:1.5px solid #fff;letter-spacing:0;white-space:nowrap}
+.it[data-ord]{cursor:pointer}
+.otip{position:fixed;z-index:40;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;line-height:1.35;text-align:left}.otip .oimg img,.otip>img{width:32px;height:32px}
+.ordw{margin:0;font-size:14px;opacity:.9}
+.hshape{display:flex;gap:10px;align-items:flex-end;margin-top:4px;flex-wrap:wrap}.hshape figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;opacity:.85}
+.mg{display:grid;gap:2px}.mg i{width:9px;height:9px;border-radius:3px}
 .jl{display:inline-block;width:24px;height:24px;border-radius:7px;background:#ff6cc0;box-shadow:inset 0 0 0 3px #d4268c}
 .barw{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #need{font-size:10.5px;line-height:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}#need small{font-size:9.5px;opacity:.7}@media(max-width:340px){#need{font-size:10px}#need small{font-size:9px}}
@@ -199,7 +206,7 @@ button:active{transform:translateY(2px);box-shadow:none}
 <div class="app">
   <div class="top">
     <div class="pill"><small id="lvl">Bane</small><b id="lv">1</b></div>
-    <div class="pill goal" id="goal"></div>
+    <div class="pill goal" id="goal"></div><div class="otip" id="otip" hidden role="status"></div>
     <div class="pill mv" id="mvp"><small>Træk</small><b id="mv">20</b></div>
   </div>
   <div class="mrow"><div class="mimi calm" id="mimi" aria-hidden="true"></div><div class="bub" id="bub" aria-live="polite"></div><div class="barw" id="barw" role="button" tabindex="0" aria-label="Vis pointgrænser for stjerner"><div class="bar"><div id="fill"></div><i id="st1"></i><i id="st2"></i><i id="st3"></i></div><div id="need" aria-live="off"></div><div class="thr" id="thr" hidden></div></div><span class="stk" id="stk"></span></div>
@@ -408,7 +415,17 @@ function path(k,t,x,y,R){
   else for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.5:R*1.02;k.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}
   k.closePath();
 }
-function makeSprite(t,s,skin){
+function makeSprite(t,s,skin){const o=makeSprite0(t,s,skin);if(s==='w'&&t>=0)drawRibbon(o);return o}
+/* indpakket slik: hvidt bånd på kryds og en sløjfe, så det tydeligt ligner en indpakket gave */
+function drawRibbon(o){const k=o.getContext('2d'),z=o.width,x=z/2,y=z/2,R=z*.4,b=R*.3;
+  k.save();k.beginPath();k.arc(x,y,R*.98,0,7);k.clip();
+  k.fillStyle='rgba(255,255,255,.95)';k.strokeStyle='rgba(60,20,40,.75)';k.lineWidth=Math.max(1,z*.02);
+  k.fillRect(x-b/2,y-R,b,R*2);k.strokeRect(x-b/2,y-R,b,R*2);k.fillRect(x-R,y-b/2,R*2,b);k.strokeRect(x-R,y-b/2,R*2,b);k.fillRect(x-b/2+1,y-b/2+1,b-2,b-2);
+  k.restore();
+  for(const d of[-1,1]){k.beginPath();k.ellipse(x+d*R*.24,y-R*.9,R*.24,R*.13,d*.5,0,7);k.fillStyle='#fff';k.fill();k.lineWidth=Math.max(1,z*.022);k.strokeStyle='rgba(60,20,40,.8)';k.stroke()}
+  k.beginPath();k.arc(x,y-R*.9,R*.1,0,7);k.fillStyle='#fff';k.fill();k.stroke();
+}
+function makeSprite0(t,s,skin){
   skin=skin||save.skin;
   if(t===-2){const z=Math.max(8,Math.round(S*dpr)),o=document.createElement('canvas');o.width=o.height=z;const k=o.getContext('2d'),R=z*.2;
     k.lineCap='round';k.strokeStyle='#3d7a1e';k.lineWidth=z*.06;k.beginPath();k.moveTo(z*.36,z*.58);k.quadraticCurveTo(z*.42,z*.25,z*.6,z*.16);k.moveTo(z*.66,z*.6);k.quadraticCurveTo(z*.64,z*.3,z*.6,z*.16);k.stroke();
@@ -480,7 +497,10 @@ function drawMach(k,m,x,y,z,icon){
 }
 function glIcon(){if(icons.gl)return icons.gl;const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d');k.drawImage(makeSprite(2,''),0,0,64,64);drawGl(k,0,0,64,2);return icons.gl=o.toDataURL()}
 function machIcon(){if(icons.mach)return icons.mach;const o=document.createElement('canvas');o.width=o.height=64;drawMach(o.getContext('2d'),{cd:3,hp:3,max:3,make:'gl'},0,0,64,true);return icons.mach=o.toDataURL()}
-function ordImg(k){return k==='jel'?'<i class="jl"></i>':`<img alt="" src="${k==='gl'?glIcon():k==='box'?boxIcon():k==='lock'?lockIcon():k==='ing'?icon(-2):k==='mach'?machIcon():k==='h'?(icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())):k==='w'?(icons.wr||(icons.wr=spr({c:1,s:'w'}).toDataURL())):(icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL()))}">`}
+const SPI={h:[0,'h'],w:[1,'w'],b:[-1,'b']},SPBADGE={h:'4',w:'L/T',b:'5'};
+function spSrc(k){return icons['sp'+k]||(icons['sp'+k]=spr({c:SPI[k][0],s:SPI[k][1]}).toDataURL())}
+function spBadge(k){return`<span class="oimg"><img alt="" src="${spSrc(k)}"><span class="obdg">${SPBADGE[k]}</span></span>`}
+function ordImg(k){if(SPI[k])return spBadge(k);return k==='jel'?'<i class="jl"></i>':`<img alt="" src="${k==='gl'?glIcon():k==='box'?boxIcon():k==='lock'?lockIcon():k==='ing'?icon(-2):k==='mach'?machIcon():k==='h'?(spSrc('h')):k==='w'?(icons.wr||(icons.wr=spr({c:1,s:'w'}).toDataURL())):(icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL()))}">`}
 function drawLock(k,x,y,z){
   k.save();k.lineWidth=z*.08;k.strokeStyle='rgba(40,10,40,.85)';rr(k,x+z*.08,y+z*.08,z*.84,z*.84,z*.2);k.stroke();
   k.beginPath();k.moveTo(x+z*.1,y+z*.5);k.lineTo(x+z*.9,y+z*.5);k.moveTo(x+z*.5,y+z*.1);k.lineTo(x+z*.5,y+z*.9);k.stroke();
@@ -1192,8 +1212,8 @@ function ui(){
     else if(g.k==='jelly')gh+=`<span class="it"><i class="jl"></i>${ok(jellyLeft())}</span>`;
     else if(g.k==='box')gh+=`<span class="it"><img alt="" src="${boxIcon()}">${ok(boxLeft())}</span>`;
     else if(g.k==='ing')gh+=`<span class="it"><img alt="" src="${icon(-2)}">${ok(ingLeft)}</span>`;
-    else if(g.k==='sp')gh+=`<span class="it"><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${ok(spLeft)}</span>`;
-    else if(g.k==='ord')gh+=ORDK.filter(k=>cfg.ord[k]>0).map(k=>`<span class="it">${ordImg(k)}${ok(ord[k])}</span>`).join('');
+    else if(g.k==='sp')gh+=`<span class="it"><img alt="" src="${spSrc('h')}">${ok(spLeft)}</span>`;
+    else if(g.k==='ord')gh+=ORDK.filter(k=>cfg.ord[k]>0).map(k=>`<span class="it" data-ord="${k}" role="button" tabindex="0" aria-label="${ORD_TIP[k][0]}">${ordImg(k)}${ok(ord[k])}</span>`).join('');
   }
   if(gEl._h!==gh){gEl.innerHTML=gh;gEl._h=gh}
   if(!FAST)$('bLevels').classList.toggle('dot',misReady());
@@ -1625,7 +1645,7 @@ function missing(){
     if(g.k==='jelly')it.push(`<span><i class="jl"></i>${v}</span>`);
     if(g.k==='box')it.push(`<span><img alt="" src="${boxIcon()}">${v}</span>`);
     if(g.k==='ing')it.push(`<span><img alt="" src="${icon(-2)}">${v}</span>`);
-    if(g.k==='sp')it.push(`<span><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${v}</span>`);
+    if(g.k==='sp')it.push(`<span><img alt="" src="${spSrc('h')}">${v}</span>`);
     if(g.k==='ord')ORDK.filter(k=>ord[k]>0).forEach(k=>it.push(`<span>${ordImg(k)}${ord[k]}</span>`));
   }
   return`<p>Du manglede:</p><div class="miss">${it.join('')}</div>`;
@@ -1666,10 +1686,11 @@ function goalHtml(c,live){
     if(gk.k==='jelly')parts.push(`<span><i class="jl"></i>${c.jel.flat().filter(Boolean).length}</span>`);
     if(gk.k==='box')parts.push(`<span><img alt="" src="${boxIcon()}">${c.box.flat().filter(Boolean).length}</span>`);
     if(gk.k==='ing')parts.push(`<span><img alt="" src="${icon(-2)}">${c.ing}</span>`);
-    if(gk.k==='sp')parts.push(`<span><img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">${c.sp}</span>`);
+    if(gk.k==='sp')parts.push(`<span><img alt="" src="${spSrc('h')}">${c.sp}</span>`);
     if(gk.k==='ord')ORDK.filter(k=>c.ord[k]>0).forEach(k=>parts.push(`<span>${ordImg(k)}${c.ord[k]}</span>`));
   }
-  return`<div class="goalrow">${parts.join('')}</div>`;
+  const ow=c.goals.some(g=>g.k==='ord')?`<p class="ordw">${ordWords(c.ord)}</p>`:'';
+  return`<div class="goalrow">${parts.join('')}</div>${ow}`;
 }
 let preSel=[],preFor=0;
 function preLevel(n,keep){
@@ -1760,6 +1781,8 @@ function settings(){
    Ny forhindring/mål/booster? Tilføj den her (og i CFG_MECH nedenfor), ellers fejler testen. */
 const HSEC=[['how','Sådan spiller du','So wird gespielt'],['special','Specialslik','Spezialbonbons'],['goal','Mål','Ziele'],['obst','Forhindringer','Hindernisse'],['boost','Evner','Hilfen']];
 const hImg=src=>`<img alt="" src="${src}">`,hSpr=(c,s)=>hImg(spr({c,s}).toDataURL()),hNum=t=>`<span class="hnum">${t}</span>`,hTwo=(a,b)=>`<span class="h2i">${a}${b}</span>`;
+const mini=(cells,w,h,col,lab)=>`<figure><span class="mg" style="grid-template-columns:repeat(${w},9px)">${[...Array(w*h)].map((_,i)=>`<i style="background:${cells.includes(i)?COL[col][1]:'transparent'}"></i>`).join('')}</span><figcaption>${lab}</figcaption></figure>`;
+const SHAPES={s_h:()=>mini([0,1,2,3],4,1,0,'4'),s_w:()=>mini([0,3,6,7,8],3,3,1,'L')+mini([0,1,2,4,7],3,3,1,'T'),s_b:()=>mini([0,1,2,3,4],5,1,2,'5')};
 const HOLE_SVG='<svg viewBox="0 0 40 40" width="40" height="40"><rect x="4" y="4" width="32" height="32" rx="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4" opacity=".55"/></svg>';
 const MECH=[
  // Sådan spiller du
@@ -1769,12 +1792,12 @@ const MECH=[
  {id:'stars',sec:'how',ic:()=>`<span class="hstar">${STAR}</span>`,da:['Stjerner','1 stjerne for at klare målet. 2 og 3 stjerner kræver flere point. Grænserne står på startskærmen og under stjernebjælken, og de er inkl. bonus.'],de:['Sterne','1 Stern für das geschaffte Ziel. 2 und 3 Sterne brauchen mehr Punkte. Die Grenzen stehen auf dem Startbildschirm und unter der Sternleiste und gelten inkl. Bonus.']},
  {id:'bonus',sec:'how',ic:()=>hSpr(3,'v'),da:['Sukkerstorm-bonus','Når målet er klaret, bliver hvert træk, du har tilbage, til et stribet slik, der eksploderer: 300 point pr. træk plus point for alt, der ryddes.'],de:['Zuckersturm-Bonus','Ist das Ziel geschafft, wird jeder übrige Zug zu einem gestreiften Bonbon, das explodiert: 300 Punkte pro Zug plus Punkte für alles, was abgeräumt wird.']},
  // Specialslik
- {id:'s_h',sec:'special',ic:()=>hSpr(0,'h'),da:['Stribet slik','4 på stribe. Når det rammes, rydder det en hel række eller kolonne, som striberne viser.'],de:['Gestreiftes Bonbon','4 in einer Reihe. Wird es getroffen, räumt es eine ganze Reihe oder Spalte, wie die Streifen zeigen.']},
- {id:'s_w',sec:'special',ic:()=>hSpr(4,'w'),da:['Indpakket slik','L- eller T-form. Eksploderer og rydder slik op til 2 felter væk til alle sider.'],de:['Verpacktes Bonbon','L- oder T-Form. Explodiert und räumt Bonbons bis zu 2 Felder in alle Richtungen.']},
- {id:'s_b',sec:'special',ic:()=>hSpr(-1,'b'),da:['Regnbuekugle','5 på stribe. Byt den med et slik for at fjerne alle af den farve. Rammes den af en eksplosion, fjerner den den farve, der er flest af.'],de:['Regenbogenkugel','5 in einer Reihe. Tausche sie mit einem Bonbon, um alle dieser Farbe zu entfernen. Trifft sie eine Explosion, entfernt sie die häufigste Farbe.']},
+ {id:'s_h',sec:'special',ic:()=>spBadge('h'),da:['Stribet slik','4 på stribe. Når det rammes, rydder det en hel række eller kolonne, som striberne viser.'],de:['Gestreiftes Bonbon','4 in einer Reihe. Wird es getroffen, räumt es eine ganze Reihe oder Spalte, wie die Streifen zeigen.']},
+ {id:'s_w',sec:'special',ic:()=>spBadge('w'),da:['Indpakket slik','L- eller T-form. Eksploderer og rydder slik op til 2 felter væk til alle sider.'],de:['Verpacktes Bonbon','L- oder T-Form. Explodiert und räumt Bonbons bis zu 2 Felder in alle Richtungen.']},
+ {id:'s_b',sec:'special',ic:()=>spBadge('b'),da:['Regnbuekugle','5 på stribe. Byt den med et slik for at fjerne alle af den farve. Rammes den af en eksplosion, fjerner den den farve, der er flest af.'],de:['Regenbogenkugel','5 in einer Reihe. Tausche sie mit einem Bonbon, um alle dieser Farbe zu entfernen. Trifft sie eine Explosion, entfernt sie die häufigste Farbe.']},
  {id:'c_hh',sec:'special',ic:()=>hTwo(hSpr(0,'h'),hSpr(5,'v')),da:['Stribet + stribet','Byt to stribede slik: rydder både hele rækken og hele kolonnen.'],de:['Gestreift + gestreift','Tausche zwei gestreifte Bonbons: räumt die ganze Reihe und die ganze Spalte.']},
- {id:'c_hw',sec:'special',ic:()=>hTwo(hSpr(0,'h'),hSpr(4,'w')),da:['Stribet + indpakket','Rydder 3 hele rækker og 3 hele kolonner på én gang.'],de:['Gestreift + verpackt','Räumt 3 ganze Reihen und 3 ganze Spalten auf einmal.']},
- {id:'c_ww',sec:'special',ic:()=>hTwo(hSpr(4,'w'),hSpr(2,'w')),da:['Indpakket + indpakket','Stor eksplosion, der rydder 5 × 5 felter.'],de:['Verpackt + verpackt','Große Explosion, die 5 × 5 Felder räumt.']},
+ {id:'c_hw',sec:'special',ic:()=>hTwo(hSpr(0,'h'),hSpr(1,'w')),da:['Stribet + indpakket','Rydder 3 hele rækker og 3 hele kolonner på én gang.'],de:['Gestreift + verpackt','Räumt 3 ganze Reihen und 3 ganze Spalten auf einmal.']},
+ {id:'c_ww',sec:'special',ic:()=>hTwo(hSpr(1,'w'),hSpr(1,'w')),da:['Indpakket + indpakket','Stor eksplosion, der rydder 5 × 5 felter.'],de:['Verpackt + verpackt','Große Explosion, die 5 × 5 Felder räumt.']},
  {id:'c_bs',sec:'special',ic:()=>hTwo(hSpr(-1,'b'),hSpr(0,'h')),da:['Regnbue + specialslik','Alle slik i det andet sliks farve bliver til samme slags specialslik og eksploderer.'],de:['Regenbogen + Spezialbonbon','Alle Bonbons in der Farbe des anderen Bonbons werden zu dieser Art Spezialbonbon und explodieren.']},
  {id:'c_bb',sec:'special',ic:()=>hTwo(hSpr(-1,'b'),hSpr(-1,'b')),da:['Regnbue + regnbue','Rydder hele brættet.'],de:['Regenbogen + Regenbogen','Räumt das ganze Spielfeld.']},
  // Mål
@@ -1783,7 +1806,7 @@ const MECH=[
  {id:'g_jelly',sec:'goal',ic:()=>'<i class="jl"></i>',da:['Fjern gelé','Ryd slikket på alle lyserøde felter, til al gelé er væk.'],de:['Gelee entfernen','Räume die Bonbons auf allen rosa Feldern ab, bis kein Gelee mehr übrig ist.']},
  {id:'g_box',sec:'goal',ic:()=>hImg(boxIcon()),da:['Knus kasser','Knus alle kasser på brættet.'],de:['Kisten zerschlagen','Zerschlage alle Kisten auf dem Spielfeld.']},
  {id:'g_ing',sec:'goal',ic:()=>hImg(icon(-2)),da:['Få kirsebær ned','Få det viste antal kirsebær helt ned til pilene i bunden.'],de:['Kirschen nach unten bringen','Bringe die angezeigte Zahl Kirschen ganz nach unten zu den Pfeilen.']},
- {id:'g_sp',sec:'goal',ic:()=>hSpr(0,'h'),da:['Lav specialslik','Lav det viste antal specialslik: 4 på stribe, L- eller T-form eller 5 på stribe.'],de:['Spezialbonbons machen','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L- oder T-Form oder 5 in einer Reihe.']},
+ {id:'g_sp',sec:'goal',ic:()=>hImg(spSrc('h')),da:['Lav specialslik','Lav det viste antal specialslik: 4 på stribe, L- eller T-form eller 5 på stribe.'],de:['Spezialbonbons machen','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L- oder T-Form oder 5 in einer Reihe.']},
  {id:'g_ord',sec:'goal',ic:()=>`<span class="hmimi">${MIMI}</span>`,da:['Mimis bestilling','Mimi bestiller fx kasse-lag, sukkerlag, gelé, kirsebær eller specialslik. Tallene øverst tæller ned. Specialslik tæller kun, når du selv laver dem.'],de:['Mimis Bestellung','Mimi bestellt z. B. Kistenschichten, Zuckerschichten, Gelee, Kirschen oder Spezialbonbons. Die Zahlen oben zählen herunter. Spezialbonbons zählen nur, wenn du sie selbst machst.']},
  {id:'g_two',sec:'goal',ic:()=>hNum('2'),da:['To mål','Nogle baner har to mål. Begge skal klares.'],de:['Zwei Ziele','Manche Level haben zwei Ziele. Beide müssen geschafft werden.']},
  {id:'daily',sec:'goal',ic:()=>hNum('★'),da:['Dagens udfordring','En ny bane hver dag fra bane 16 med 3 forsøg. Klar den for 100 mønter og en booster.'],de:['Tagesaufgabe','Ab Level 16 jeden Tag ein neues Level mit 3 Versuchen. Schaffe es für 100 Münzen und eine Hilfe.']},
@@ -1809,6 +1832,25 @@ const MECH_BY={};MECH.forEach(m=>MECH_BY[m.id]=m);
 /* hvilke felter i en banes opsætning der er mekanikker (resten er almindelige data) */
 const CFG_MECH={jel:'o_jel',box:'o_box',lock:'o_lock',gl:'o_gl',mach:'o_mach',ing:'o_ing',mask:'o_hole',ord:'g_ord',items:'g_collect',target:'g_score',sp:'g_sp'};
 const CFG_PLAIN=['n','nc','w','pat','moves','s1','s2','s3','goals','type','need','mv','tut','pre','tutMove','jshape','hand3','mm','rawMoves','daily','seed','baseN','dboost','g2','g','k64','hits','dailyDate'];
+const ORD_TIP={gl:['Sukkerlag: Fjern lagene med match lige ved siden af, specialslik eller hammer','Zuckerschicht: Entferne die Schichten mit Matches direkt daneben, Spezialbonbons oder dem Hammer'],
+  box:['Kasse-lag: Knus kasser med match lige ved siden af, specialslik eller hammer','Kistenschicht: Zerschlage Kisten mit Matches direkt daneben, Spezialbonbons oder dem Hammer'],
+  lock:['Lakridslås: Lav et match med det låste slik','Lakritzschloss: Mach ein Match mit dem gesperrten Bonbon'],
+  jel:['Gelé: Ryd slikket, der står på geléen','Gelee: Räume die Bonbons ab, die auf dem Gelee stehen'],
+  ing:['Kirsebær: Få dem helt ned til pilene i bunden','Kirsche: Bringe sie ganz nach unten zu den Pfeilen'],
+  h:['Stribet slik: Lav 4 ens på stribe','Gestreiftes Bonbon: Bilde 4 gleiche in einer Reihe'],
+  w:['Indpakket slik: Lav en L- eller T-form med 5 ens farver','Verpacktes Bonbon: Bilde ein L oder T aus 5 gleichen Farben'],
+  b:['Regnbuekugle: Lav 5 ens på stribe','Regenbogenkugel: Bilde 5 gleiche in einer Reihe'],
+  mach:['Slikmaskine: Knus den med match lige ved siden af, specialslik eller hammer','Bonbonmaschine: Zerschlage sie mit Matches direkt daneben, Spezialbonbons oder dem Hammer']};
+Object.values(ORD_TIP).forEach(([d,e])=>DE_EX[d]=e);
+const ORD_WORD={gl:[['sukkerlag','sukkerlag'],['Zuckerschicht','Zuckerschichten']],box:[['kasse-lag','kasse-lag'],['Kistenschicht','Kistenschichten']],lock:[['lakridslås','lakridslåse'],['Lakritzschloss','Lakritzschlösser']],
+  jel:[['gelé','gelé'],['Gelee','Gelee']],ing:[['kirsebær','kirsebær'],['Kirsche','Kirschen']],h:[['stribet slik (4)','stribede slik (4)'],['gestreiftes Bonbon (4)','gestreifte Bonbons (4)']],
+  w:[['indpakket slik (L/T)','indpakkede slik (L/T)'],['verpacktes Bonbon (L/T)','verpackte Bonbons (L/T)']],b:[['regnbuekugle (5)','regnbuekugler (5)'],['Regenbogenkugel (5)','Regenbogenkugeln (5)']],
+  mach:[['slikmaskine','slikmaskiner'],['Bonbonmaschine','Bonbonmaschinen']]};
+function ordWords(o){return ORDK.filter(k=>o[k]>0).map(k=>{const p=o[k]===1?0:1,d=`${o[k]} ${ORD_WORD[k][0][p]}`;DE_EX[d]=`${o[k]} ${ORD_WORD[k][1][p]}`;return`<span>${d}</span>`}).join(' · ')}
+let otipT=0;
+function showOrdTip(k,el){const t=$('otip');if(!t||!ORD_TIP[k])return;if(!t.hidden&&t.dataset.k===k){t.hidden=true;return}
+  t.dataset.k=k;t.innerHTML=`${ordImg(k)}<span>${ORD_TIP[k][0]}</span>`;t.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-16);
+  t.style.width=w+'px';t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.bottom+6)+'px';clearTimeout(otipT);otipT=setTimeout(()=>{t.hidden=true},5000)}
 const ORD_HELP={gl:'o_gl',box:'o_box',lock:'o_lock',jel:'o_jel',ing:'o_ing',h:'s_h',w:'s_w',b:'s_b',mach:'o_mach'};
 /* tyske tekster ind i oversættelsessystemet */
 MECH.forEach(m=>{DE_EX[m.da[0]]=m.de[0];DE_EX[m.da[1]]=m.de[1]});HSEC.forEach(s=>DE_EX[s[1]]=s[2]);
@@ -1828,7 +1870,7 @@ function nextCard(){if(!cfg||isDaily||FAST)return null;
 function mechCard(){const id=nextCard();if(!id)return false;const m=MECH_BY[id];
   open(`<div class="mcard"><div class="hi big">${m.ic()}</div><p class="mlbl">Ny på brættet</p><h2>${m.da[0]}</h2><p>${m.da[1]}</p></div><div class="btns"><button class="main" data-a="mok" data-id="${id}">Forstået</button></div>`);
   card.dataset.view='mcard';return true}
-function helpRow(m,hl){return`<div class="hrow${hl===m.id?' hl':''}" id="h-${m.id}"><div class="hi">${m.ic()}</div><div><b>${m.da[0]}</b><small>${m.da[1]}</small></div></div>`}
+function helpRow(m,hl){return`<div class="hrow${hl===m.id?' hl':''}" id="h-${m.id}"><div class="hi">${m.ic()}</div><div><b>${m.da[0]}</b><small>${m.da[1]}</small>${SHAPES[m.id]?`<div class="hshape" aria-hidden="true">${SHAPES[m.id]()}</div>`:''}</div></div>`}
 function howTo(focus,back){
   const secs=HSEC.map(s=>`<section class="hsec" id="hs-${s[0]}"><h3>${s[1]}</h3>${MECH.filter(m=>m.sec===s[0]).map(m=>helpRow(m,focus)).join('')}</section>`).join('');
   open(`<h2>Sådan spiller du</h2><nav class="hnav">${HSEC.map(s=>`<button data-hs="${s[0]}">${s[1]}</button>`).join('')}</nav><div class="hbody" id="hbody">${secs}</div><div class="btns hfoot"><button class="main" data-a="${back?'hback':'close'}"${back?` data-n="${back}"`:''}>Luk</button></div>`);
@@ -1851,6 +1893,7 @@ function hideTip(all){
 }
 $('tipOk').onclick=()=>hideTip(false);$('tipSkip').onclick=()=>hideTip(true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)sfx('btn')});
+$('goal').addEventListener('click',e=>{const it=e.target.closest('[data-ord]');if(it)showOrdTip(it.dataset.ord,it)});$('goal').addEventListener('keydown',e=>{const it=e.target.closest('[data-ord]');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showOrdTip(it.dataset.ord,it)}});
 $('barw').addEventListener('click',toggleThr);$('barw').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleThr()}});
 $('bSet').onclick=()=>{if(!busy)settings()};
 $('bLevels').onclick=levels;
@@ -1860,7 +1903,7 @@ $('bShop').onclick=()=>{if(!busy)shop()};
 const ICO={hammer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l8.5-8.5"/><path d="M13 3.5l7.5 7.5-3 3L10 6.5z" fill="#ffc21a"/></svg>',
 shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
 bomb:()=>`<img alt="" src="${icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL())}">`,
-stripe:()=>`<img alt="" src="${icons.st||(icons.st=spr({c:0,s:'h'}).toDataURL())}">`,
+stripe:()=>`<img alt="" src="${spSrc('h')}">`,
 moves:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff2f6d"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">+3</text></svg>',
 bag:'<svg viewBox="0 0 24 24"><path d="M7 8c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#a3003a" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#ff2f6d"/><path d="M12 11l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#ffc21a"/></svg>'};
 const ico=k=>typeof ICO[k]==='function'?ICO[k]():ICO[k];
@@ -2025,7 +2068,7 @@ fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden'){flushSave();musicStop()}else musicStart()});
 window.addEventListener('pagehide',flushSave);
 if(!FAST)setInterval(gift,20000);
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,bonus,ui,MECH,CFG_MECH,CFG_PLAIN,ORD_HELP,BOOST,levelMechs,nextCard,howTo,DE_EX,makeClassic,tickMach,blast,reshuffle,applyPre,cascade2:cascade,findMatches2:findMatches,useHammer,news61,get gl(){return gl},get mach(){return mach},get ord(){return ord},get box(){return box},validNew,genNew,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,bonus,ui,ORD_TIP,ORD_WORD,MECH,CFG_MECH,CFG_PLAIN,ORD_HELP,BOOST,levelMechs,nextCard,howTo,DE_EX,makeClassic,tickMach,blast,reshuffle,applyPre,cascade2:cascade,findMatches2:findMatches,useHammer,news61,get gl(){return gl},get mach(){return mach},get ord(){return ord},get box(){return box},validNew,genNew,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
