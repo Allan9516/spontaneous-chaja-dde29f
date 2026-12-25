@@ -662,7 +662,7 @@ function goalNeed(c,k){const nb=c.box.flat().filter(Boolean).length,k64=(c.mask.
   if(k==='collect'){const v=Object.values(c.items);return Math.max(...v)/(RATE.col[c.nc]*k64)*(1+.18*(v.length-1))}
   if(k==='jelly'){const sh=c.jshape||'center',jn=JN[sh]||JN.center;let full=0;for(let r=0;r<N;r++)for(let q=0;q<N;q++)if(JEL[sh](r,q))full++;
     const cn=c.jel.flat().filter(Boolean).length,h=cnt2(c.jel),fd=cn?(h-cn)/cn:0;return(jn[1]+(jn[3]-jn[1])*fd)*Math.max(.6,cn/Math.max(1,full))}
-  if(k==='box')return 4+cnt2(c.box)*.95;
+  if(k==='box')return 4+cnt2(c.box)*1.3;
   if(k==='ing')return 4+c.ing*9;
   if(k==='sp')return c.sp*4.5+2;
   if(k==='ord')return ordNeed(c.ord,c);
