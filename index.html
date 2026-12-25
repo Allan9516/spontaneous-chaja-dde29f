@@ -502,12 +502,19 @@ function spSrc(k){return icons['sp'+k]||(icons['sp'+k]=spr({c:SPI[k][0],s:SPI[k]
 function spBadge(k){return`<span class="oimg"><img alt="" src="${spSrc(k)}"><span class="obdg">${SPBADGE[k]}</span></span>`}
 function ordImg(k){if(SPI[k])return spBadge(k);return k==='jel'?'<i class="jl"></i>':`<img alt="" src="${k==='gl'?glIcon():k==='box'?boxIcon():k==='lock'?lockIcon():k==='ing'?icon(-2):k==='mach'?machIcon():k==='h'?(spSrc('h')):k==='w'?(icons.wr||(icons.wr=spr({c:1,s:'w'}).toDataURL())):(icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL()))}">`}
 function drawLock(k,x,y,z){
-  k.save();k.lineWidth=z*.08;k.strokeStyle='rgba(40,10,40,.85)';rr(k,x+z*.08,y+z*.08,z*.84,z*.84,z*.2);k.stroke();
-  k.beginPath();k.moveTo(x+z*.1,y+z*.5);k.lineTo(x+z*.9,y+z*.5);k.moveTo(x+z*.5,y+z*.1);k.lineTo(x+z*.5,y+z*.9);k.stroke();
-  k.strokeStyle='rgba(255,140,220,.55)';k.lineWidth=z*.025;rr(k,x+z*.08,y+z*.08,z*.84,z*.84,z*.2);k.stroke();k.restore();
+  /* lakridskæde på kryds over slikket + hængelås forneden */
+  k.save();k.lineCap='round';
+  const link=(cx,cy,a)=>{k.save();k.translate(cx,cy);k.rotate(a);k.beginPath();k.ellipse(0,0,z*.085,z*.05,0,0,Math.PI*2);
+    k.lineWidth=z*.05;k.strokeStyle='#2a0f22';k.stroke();k.lineWidth=z*.022;k.strokeStyle='#9a6a8c';k.stroke();k.restore()};
+  for(const[sx,sy,ex,ey]of[[.1,.1,.9,.9],[.9,.1,.1,.9]]){const a=Math.atan2(ey-sy,ex-sx);for(let i=0;i<=6;i++){const t=i/6;link(x+z*(sx+(ex-sx)*t),y+z*(sy+(ey-sy)*t),a+(i%2?Math.PI/2:0))}}
+  const bx=x+z*.5,by=y+z*.66,bw=z*.36,bh=z*.27;
+  k.beginPath();k.arc(bx,by-bh*.5,z*.11,Math.PI,0);k.lineWidth=z*.075;k.strokeStyle='#2a0f22';k.stroke();k.lineWidth=z*.035;k.strokeStyle='#d9dce4';k.stroke();
+  rr(k,bx-bw/2,by-bh/2,bw,bh,z*.06);k.fillStyle='#ffc21a';k.fill();k.lineWidth=z*.04;k.strokeStyle='#2a0f22';k.stroke();
+  k.fillStyle='#2a0f22';k.beginPath();k.arc(bx,by-bh*.06,z*.035,0,Math.PI*2);k.fill();k.fillRect(bx-z*.014,by-bh*.06,z*.028,bh*.32);
+  k.restore();
 }
 function boxIcon(){if(icons.box)return icons.box;const o=document.createElement('canvas');o.width=o.height=64;drawBox(o.getContext('2d'),0,0,64,1);return icons.box=o.toDataURL()}
-function lockIcon(){if(icons.lock)return icons.lock;const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d');k.drawImage(makeSprite(4,''),0,0,64,64);drawLock(k,0,0,64);return icons.lock=o.toDataURL()}
+function lockIcon(){if(icons.lock)return icons.lock;const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d');k.drawImage(makeSprite(0,''),0,0,64,64);drawLock(k,0,0,64);return icons.lock=o.toDataURL()}
 const spr=p=>sprites[p.c+p.s]||(sprites[p.c+p.s]=makeSprite(p.c,p.s));
 const icon=c=>icons[c]||(icons[c]=spr({c,s:''}).toDataURL());
 
@@ -891,7 +898,7 @@ const TUT={match:'Byt to slik ved siden af hinanden, så der kommer 3 ens på st
   six:'Nu er der 6 farver. Det er sværere at lave match, så kig efter specialslik!',double:'Mørk gelé skal rammes to gange.',
   boost:'Sidder du fast? Brug en booster nederst. Du har fået en gratis hammer.',
   box:'Karamelkasser knuses, når du laver match lige ved siden af dem eller rammer dem med specialslik.',box2:'Mørke kasser har 2 lag og skal rammes to gange.',
-  lock:'Slik i lakridslås kan ikke flyttes. Lav et match med dem for at åbne låsen.',ing:'Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.',
+  lock:'Slik i lakridslås kan ikke flyttes. Lav et match med det låste slik eller lige ved siden af det for at åbne låsen.',ing:'Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.',
   sp:'Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.',
   glaze:'Sukkerlag låser slikket under sig. Lav match lige ved siden af eller brug specialslik for at fjerne lagene ét ad gangen.',machine:'Slikmaskinen laver et sukkerlag eller en kasse hvert 3. træk. Tallet viser, hvor mange træk der er tilbage. Knus den med match lige ved siden af.',order:'Mimi har bestilt! Ryd det, der står øverst. Specialslik tæller, når du selv laver dem.'};
 
@@ -948,7 +955,7 @@ function evalSwap(r,c,r2,c2){
     if(li.s)v+=15;
     if(goal&&goal[li.c]>0)v+=6*Math.min(li.cells.length,goal[li.c]);
     if(jelLeftAny())for(const[x,y]of li.cells)if(jel[x][y]>0)v+=6;
-    for(const[x,y]of li.cells){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(box[X]&&box[X][Y]>0)v+=ord&&ord.box>0?9:5;if(glz(X,Y))v+=ord&&ord.gl>0?10:6;if(mach.length&&isM(X,Y))v+=ord&&ord.mach>0?12:8}if(lock[x][y])v+=ord&&ord.lock>0?8:4}
+    for(const[x,y]of li.cells){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(box[X]&&box[X][Y]>0)v+=ord&&ord.box>0?9:5;if(glz(X,Y))v+=ord&&ord.gl>0?10:6;if(mach.length&&isM(X,Y))v+=ord&&ord.mach>0?12:8;if(lock[X]&&lock[X][Y])v+=ord&&ord.lock>0?8:4}if(lock[x][y])v+=ord&&ord.lock>0?8:4}
     if(ord){if(len===4&&ord.h>0)v+=25;if(li.h>=3&&li.v>=3&&ord.w>0)v+=35;if(len>=5&&ord.b>0)v+=40}
     if(ingLeft>0)for(const[x,y]of li.cells)for(let u=x-1;u>=0;u--)if(grid[u][y]&&grid[u][y].c===-2){v+=45;break}
     tot+=v;
@@ -1030,7 +1037,8 @@ function blast(set,keep,noFloat){
   const cleared=[];
   done.forEach(k=>{const r=Math.floor(k/N),c=k%N,p=grid[r][c];if(!p||p.c===-2||lock[r][c]||unlocked(k)||glz(r,c)||glNow.has(k))return;grid[r][c]=null;dying.push(p);hitCell(r,c,p);sx+=c;sy+=r;sn++;cleared.push([r,c])});
   if(unl)bgDirty=true;
-  for(const[r,c]of cleared)for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const R2=r+dr,C2=c+dc;if(R2>=0&&R2<N&&C2>=0&&C2<N){const K2=R2*N+C2;if(box[R2][C2]>0)hitBox(K2,hb);else if(glz(R2,C2))hitGl(K2,hb);else if(isM(R2,C2))hitMach(K2,hb)}}
+  for(const[r,c]of cleared)for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const R2=r+dr,C2=c+dc;if(R2>=0&&R2<N&&C2>=0&&C2<N){const K2=R2*N+C2;if(box[R2][C2]>0)hitBox(K2,hb);else if(glz(R2,C2))hitGl(K2,hb);else if(isM(R2,C2))hitMach(K2,hb);else if(lock[R2][C2]){lock[R2][C2]=0;unl++;ordDec('lock')}}}
+  if(unl)bgDirty=true;
   if(hb.size||unl){sfx('hammer');score+=unl*100}
   unlockedNow.clear();glNow.clear();
   keep.forEach(k=>{const r=Math.floor(k/N),c=k%N;if(jel[r][c]>0){jel[r][c]--;hitJ++;ordDec('jel')}});
@@ -1579,7 +1587,7 @@ const DE_PH=[
 ['Fra bane 61 venter sukkerlag, slikmaskiner og Mimis bestillinger. Dine stjerner og baner er de samme.','Ab Level 61 warten Zuckerschichten, Bonbonmaschinen und Mimis Bestellungen. Deine Sterne und Level bleiben gleich.'],
 ['Karamelkasser knuses, når du laver match lige ved siden af dem eller rammer dem med specialslik.','Karamellkisten zerbrechen, wenn du direkt daneben ein Match machst oder sie mit Spezialbonbons triffst.'],
 ['Mørke kasser har 2 lag og skal rammes to gange.','Dunkle Kisten haben 2 Schichten und müssen zweimal getroffen werden.'],
-['Slik i lakridslås kan ikke flyttes. Lav et match med dem for at åbne låsen.','Bonbons im Lakritzschloss lassen sich nicht bewegen. Mache ein Match mit ihnen, um das Schloss zu öffnen.'],
+['Slik i lakridslås kan ikke flyttes. Lav et match med det låste slik eller lige ved siden af det for at åbne låsen.','Bonbons im Lakritzschloss lassen sich nicht bewegen. Bilde eine Kombination mit dem gesperrten Bonbon oder direkt daneben, um das Schloss zu öffnen.'],
 ['Få kirsebærrene ned til pilene i bunden. Ryd slikket under dem.','Bring die Kirschen hinunter zu den Pfeilen. Räume die Bonbons darunter ab.'],
 ['Lav det viste antal specialslik: 4 på stribe, L/T-form eller 5 på stribe.','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L/T-Form oder 5 in einer Reihe.'],
 ['Nye missioner hver dag ved midnat.','Neue Missionen jeden Tag um Mitternacht.'],
@@ -1813,7 +1821,7 @@ const MECH=[
  // Forhindringer
  {id:'o_jel',sec:'obst',ic:()=>'<i class="jl"></i>',da:['Gelé','Ligger under slikket. Ryd slikket oven på den for at fjerne ét lag. Mørk gelé har 2 lag.'],de:['Gelee','Liegt unter den Bonbons. Räume das Bonbon darauf ab, um eine Schicht zu entfernen. Dunkles Gelee hat 2 Schichten.']},
  {id:'o_box',sec:'obst',ic:()=>hImg(boxIcon()),da:['Kasse','Fylder et felt. Lav match lige ved siden af, eller ram den med specialslik eller hammer. Mørke kasser har 2 lag.'],de:['Kiste','Belegt ein Feld. Mach ein Match direkt daneben oder triff sie mit einem Spezialbonbon oder dem Hammer. Dunkle Kisten haben 2 Schichten.']},
- {id:'o_lock',sec:'obst',ic:()=>hImg(lockIcon()),da:['Lakridslås','Slikket kan ikke flyttes. Lav et match med det, eller ram det med specialslik eller hammer, for at åbne låsen.'],de:['Lakritzschloss','Das Bonbon lässt sich nicht bewegen. Mach ein Match damit oder triff es mit einem Spezialbonbon oder dem Hammer, um das Schloss zu öffnen.']},
+ {id:'o_lock',sec:'obst',ic:()=>hImg(lockIcon()),da:['Lakridslås','Slikket kan ikke flyttes. Lav et match med det eller lige ved siden af det for at åbne låsen. Specialslik og hammer virker også.'],de:['Lakritzschloss','Das Bonbon kann nicht bewegt werden. Bilde eine Kombination mit ihm oder direkt daneben, um das Schloss zu öffnen. Spezialbonbons und Hammer gehen auch.']},
  {id:'o_ing',sec:'obst',ic:()=>hImg(icon(-2)),da:['Kirsebær','Kan ikke matches. Ryd slikket under det, så falder det ned. I bunden af brættet bliver det samlet og giver 1.000 point.'],de:['Kirsche','Kann nicht gematcht werden. Räume die Bonbons darunter ab, dann fällt sie. Unten angekommen wird sie eingesammelt und gibt 1.000 Punkte.']},
  {id:'o_gl',sec:'obst',ic:()=>hImg(glIcon()),da:['Sukkerlag','1–3 lag over et slik, som er låst. Match lige ved siden af, specialslik, hammer eller bonus fjerner ét lag ad gangen. Prikkerne viser lagene.'],de:['Zuckerschicht','1–3 Schichten über einem Bonbon, das festsitzt. Ein Match direkt daneben, ein Spezialbonbon, der Hammer oder der Bonus entfernt je eine Schicht. Die Punkte zeigen die Schichten.']},
  {id:'o_mach',sec:'obst',ic:()=>hImg(machIcon()),da:['Slikmaskine','Tallet tæller ned for hvert træk. Ved 0 laver den et sukkerlag eller en kasse, som ikonet viser, og starter forfra. Ram den med match ved siden af, specialslik eller hammer, til dens liv er væk.'],de:['Bonbonmaschine','Die Zahl zählt bei jedem Zug herunter. Bei 0 macht sie eine Zuckerschicht oder eine Kiste, wie das Symbol zeigt, und beginnt von vorn. Triff sie mit Matches daneben, Spezialbonbons oder dem Hammer, bis ihre Leben weg sind.']},
@@ -1834,7 +1842,7 @@ const CFG_MECH={jel:'o_jel',box:'o_box',lock:'o_lock',gl:'o_gl',mach:'o_mach',in
 const CFG_PLAIN=['n','nc','w','pat','moves','s1','s2','s3','goals','type','need','mv','tut','pre','tutMove','jshape','hand3','mm','rawMoves','daily','seed','baseN','dboost','g2','g','k64','hits','dailyDate'];
 const ORD_TIP={gl:['Sukkerlag: Fjern lagene med match lige ved siden af, specialslik eller hammer','Zuckerschicht: Entferne die Schichten mit Matches direkt daneben, Spezialbonbons oder dem Hammer'],
   box:['Kasse-lag: Knus kasser med match lige ved siden af, specialslik eller hammer','Kistenschicht: Zerschlage Kisten mit Matches direkt daneben, Spezialbonbons oder dem Hammer'],
-  lock:['Lakridslås: Lav et match med det låste slik','Lakritzschloss: Mach ein Match mit dem gesperrten Bonbon'],
+  lock:['Lakridslås: Lav et match med det låste slik eller lige ved siden af det','Lakritzschloss: Bilde eine Kombination mit dem gesperrten Bonbon oder direkt daneben'],
   jel:['Gelé: Ryd slikket, der står på geléen','Gelee: Räume die Bonbons ab, die auf dem Gelee stehen'],
   ing:['Kirsebær: Få dem helt ned til pilene i bunden','Kirsche: Bringe sie ganz nach unten zu den Pfeilen'],
   h:['Stribet slik: Lav 4 ens på stribe','Gestreiftes Bonbon: Bilde 4 gleiche in einer Reihe'],
