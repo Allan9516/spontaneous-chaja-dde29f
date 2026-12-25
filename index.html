@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 Fredoka,ui
 .oimg{position:relative;display:inline-block;line-height:0;margin-right:5px}.oimg img{display:block}
 .oimg .obdg{position:absolute;right:-6px;bottom:-5px;background:#3a0d24;color:#fff;font:700 10px/13px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 3px;border-radius:7px;border:1.5px solid #fff;letter-spacing:0;white-space:nowrap}
 .it[data-ord]{cursor:pointer}
-.otip{position:fixed;z-index:40;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;line-height:1.35;text-align:left}.otip .oimg img,.otip>img{width:32px;height:32px}
+.otip{position:fixed;z-index:40;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;line-height:1.35;text-align:left}.otip .oimg img,.otip>img{width:32px;height:32px}.otip[hidden]{display:none}
 .ordw{margin:0;font-size:14px;opacity:.9}
 .hshape{display:flex;gap:10px;align-items:flex-end;margin-top:4px;flex-wrap:wrap}.hshape figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;opacity:.85}
 .mg{display:grid;gap:2px}.mg i{width:9px;height:9px;border-radius:3px}
@@ -1901,7 +1901,7 @@ function hideTip(all){
 }
 $('tipOk').onclick=()=>hideTip(false);$('tipSkip').onclick=()=>hideTip(true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)sfx('btn')});
-$('goal').addEventListener('click',e=>{const it=e.target.closest('[data-ord]');if(it)showOrdTip(it.dataset.ord,it)});$('goal').addEventListener('keydown',e=>{const it=e.target.closest('[data-ord]');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showOrdTip(it.dataset.ord,it)}});
+document.addEventListener('pointerdown',e=>{const t=$('otip');if(t&&!t.hidden&&!e.target.closest('#goal [data-ord]')){t.hidden=true;clearTimeout(otipT)}},true);$('goal').addEventListener('click',e=>{const it=e.target.closest('[data-ord]');if(it)showOrdTip(it.dataset.ord,it)});$('goal').addEventListener('keydown',e=>{const it=e.target.closest('[data-ord]');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showOrdTip(it.dataset.ord,it)}});
 $('barw').addEventListener('click',toggleThr);$('barw').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleThr()}});
 $('bSet').onclick=()=>{if(!busy)settings()};
 $('bLevels').onclick=levels;
