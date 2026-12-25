@@ -124,6 +124,19 @@ button:active{transform:translateY(2px);box-shadow:none}
 .miss{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:22px;font-weight:700}
 .miss span{display:inline-flex;align-items:center;gap:4px}.miss img{width:30px;height:30px}
 .how{display:flex;flex-direction:column;gap:8px;text-align:left}
+.card[data-view=help]{overflow:hidden;max-height:min(88vh,720px);gap:8px}
+.hnav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.hnav button{min-height:34px;padding:4px 10px;font-size:13px;border-radius:14px}
+.hbody{overflow-y:auto;flex:1;min-height:0;text-align:left;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}
+.hsec h3{margin:12px 0 4px;font-size:17px}.hsec:first-child h3{margin-top:2px}
+.hrow{display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:12px}.hrow.hl{background:light-dark(#ffe1ec,#4a2a40)}
+.hrow b{display:block;font-size:15px}.hrow small{display:block;font-size:13px;line-height:1.35;opacity:.88;overflow-wrap:anywhere}
+.hi{width:40px;height:40px;flex:none;display:grid;place-items:center}.hi img{width:40px;height:40px}.hi .jl{width:32px;height:32px}
+.hi.big{width:64px;height:64px;margin:0 auto}.hi.big img{width:64px;height:64px}.hi.big .jl{width:52px;height:52px}.hi.big .hmimi,.hi.big .hico svg,.hi.big svg{width:60px;height:60px}
+.hnum{display:grid;place-items:center;min-width:34px;height:34px;padding:0 4px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:13px}
+.h2i{display:flex}.h2i img{width:24px!important;height:24px!important}.hstar svg{width:34px;height:34px;fill:var(--gold)}
+.hmimi{display:block;width:40px;height:40px}.hmimi svg{width:100%;height:100%}.hico svg{width:30px;height:30px}
+.mcard{display:flex;flex-direction:column;gap:6px;align-items:center}.mcard .mlbl{margin:0;font-size:13px;opacity:.7}.mcard h2{margin:0}.mcard p{margin:0}
+.obsb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:4px;min-width:44px;min-height:44px;font:inherit;font-size:12px;color:inherit;cursor:pointer}.obsb .hi{width:34px;height:34px}.obsb .hi img{width:34px;height:34px}
 .how .row img{width:40px;height:40px;flex:none}
 .set{display:flex;flex-direction:column;gap:8px;text-align:left}
 .set .row button{min-width:64px;padding:0 10px;justify-content:center}
@@ -218,7 +231,7 @@ let W=320,S=40,dpr=1,sprites={},icons={};
 const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=false,tipOn=false,endScreen=null;
 let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let gl=[],mach=[],ord=null,glNow=new Set(),grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
-const VER='2.3';
+const VER='2.3.1';
 const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1,mus:1},tut:{},giftL:0,streak:0,streakFor:0,daily:{d:'',n:0,best:0,won:0,rw:0,cs:0},fam:null,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
@@ -1491,7 +1504,7 @@ async function famAction(a,b){
 /* ---------- skærme ---------- */
 
 /* ---------- sprog: dansk / tysk ---------- */
-const DE_EX={'Vis pointgrænser for stjerner':'Punktegrenzen für Sterne zeigen','inkl. bonus':'inkl. Bonus','3 stjerner sikret':'3 Sterne sicher','Point til 3 stjerner nået':'Punkte für 3 Sterne erreicht','klar målet':'Ziel schaffen','Klar målet':'Ziel schaffen','Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
+const DE_EX={'Ny på brættet':'Neu auf dem Spielfeld','Forstået':'Verstanden','Vis pointgrænser for stjerner':'Punktegrenzen für Sterne zeigen','inkl. bonus':'inkl. Bonus','3 stjerner sikret':'3 Sterne sicher','Point til 3 stjerner nået':'Punkte für 3 Sterne erreicht','klar målet':'Ziel schaffen','Klar målet':'Ziel schaffen','Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
 'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
 'Du fik:':'Du hast bekommen:','Du har':'Du hast','Hentet!':'Geladen!','Dagens gave':'Geschenk des Tages','Ikke flere træk':'Keine Züge mehr','Prøv igen':'Nochmal','Spil igen':'Nochmal spielen','Næste bane':'Nächstes Level',
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
@@ -1663,7 +1676,7 @@ function preLevel(n,keep){
   if(busy)return;n=Math.max(1,Math.min(n,save.max));
   if(!keep||preFor!==n){preSel=[];preFor=n}
   const c=makeLevel(n),w=world(n),best=save.stars[n]||0,front=n===save.max;
-  const obs=[];if(c.box.flat().some(Boolean))obs.push(`<span><img alt="" src="${boxIcon()}">Kasser</span>`);if(c.lock.flat().some(Boolean))obs.push(`<span><img alt="" src="${lockIcon()}">Lakridslås</span>`);
+  const obs=levelMechs(c).map(id=>{const m=MECH_BY[id];return`<button class="obsb" data-help="${id}" data-n="${n}" aria-label="${m.da[0]}"><span class="hi">${m.ic()}</span><span>${m.da[0]}</span></button>`});
   let extra='';
   if(n>=15){
     const sk=save.streak,used=save.streakFor===n;
@@ -1673,7 +1686,7 @@ function preLevel(n,keep){
       return`<button data-pb="${k}" class="${on?'on':''}" aria-pressed="${on?'true':'false'}" ${have?'':'disabled'}>${ico(k)}${BOOST[k].n}<small>${have?'har '+have:'Køb i Butik'}</small></button>`}).join('')}</div>`;
   }
   open(`<div class="pre" style="display:flex;flex-direction:column;gap:8px">${mimiBig('calm')}<div class="wstrip" style="background:${w[1]}">${worldArt(worldIdx(n))}<span>${w[0]}</span></div><h2>Bane ${n}</h2>
-  <p>Mål</p>${goalHtml(c)}${obs.length?`<div class="goalrow" style="font-size:14px">${obs.join('')}</div>`:''}
+  <p>Mål</p>${goalHtml(c)}${obs.length?`<div class="goalrow obsr" style="font-size:14px;gap:4px">${obs.join('')}</div>`:''}
   <p><b style="font-size:24px">${c.moves}</b> træk</p><p class="thrp"><b>★</b> <span>${scoreStar1(c)?fmt(c.s1)+' point':'Klar målet'}</span> · <b>★★</b> <span>${fmt(c.s2)}</span> · <b>★★★</b> <span>${fmt(c.s3)} point</span> <small>inkl. bonus</small></p>${stars(best)}<p style="font-size:13px;opacity:.7">${best?'Dine bedste stjerner':'Ikke klaret endnu'}</p>${extra}
   <div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button><button class="main" data-play="${n}">Spil</button></div></div>`);
 }
@@ -1701,11 +1714,15 @@ card.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lv){start(+b.dataset.lv);return}
   if(b.dataset.pre){preLevel(+b.dataset.pre);return}
+  if(b.dataset.help){howTo(b.dataset.help,+b.dataset.n||0);return}
+  if(b.dataset.hs){const e=$('hs-'+b.dataset.hs),hb=$('hbody');if(e&&hb)hb.scrollTop=e.offsetTop-hb.offsetTop-4;return}
   if(b.dataset.pb){const k=b.dataset.pb;if(preSel.includes(k))preSel=preSel.filter(x=>x!==k);else if(preSel.length<2&&save.inv[k]>0)preSel.push(k);else if(preSel.length>=2)banner('Højst 2 boostere');const top=card.scrollTop;preLevel(preFor,true);card.scrollTop=top;return}
   if(b.dataset.play){const n=+b.dataset.play,list=[];if(n===preFor&&n>=15)for(const k of preSel)if(save.inv[k]>0){save.inv[k]--;list.push(k)}preSel=[];if(list.length)persist();start(n,{pre:list});return}
   if(b.dataset.claim!==undefined){claim(+b.dataset.claim);return}
   const a=b.dataset.a;
   if(a==='n61'){preLevel(61);return}
+  if(a==='mok'){save.tut[{o_jel:'jelly',o_box:'box',o_lock:'lock',o_ing:'ing',o_gl:'glaze',o_mach:'machine',o_hole:'holes',g_ord:'order'}[b.dataset.id]]=1;persist();close();if(!mechCard())afterCards();return}
+  if(a==='hback'){preLevel(+b.dataset.n,true);return}
   if(a==='next')start(L+1);else if(a==='again'){if(isDaily)dailyStart();else start(L)}else if(a==='close')close();
   else if(a==='more'){if(save.coins<60||isDaily)return;if(cfg.prevStreak){save.streak=cfg.prevStreak;cfg.prevStreak=0}save.coins-=60;persist();mimi('calm');coinsUI();sfx('coin');moves+=5;ended=false;endScreen=null;close();ui()}
   else if(a==='levels')levels();
@@ -1737,15 +1754,86 @@ function settings(){
   <h3 style="margin:6px 0 0;text-align:left">Statistik</h3><div class="set">${statsHtml()}</div>
   <div class="btns"><button data-a="how">Sådan spiller du</button><button data-a="missions">Dagens missioner</button><button data-a="fam">Familie</button><button data-a="backup">Backup</button></div><p class="ver">Version ${VER}</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
 }
-function howTo(){
-  const im=p=>`<img alt="" src="${spr(p).toDataURL()}">`;
-  open(`<h2>Sådan spiller du</h2><div class="how">
-  <div class="row">${im({c:2,s:''})}<div>Byt to slik ved siden af hinanden<small>3 ens på stribe forsvinder</small></div></div>
-  <div class="row">${im({c:0,s:'h'})}<div>4 på stribe: stribet slik<small>Rydder en hel række eller kolonne</small></div></div>
-  <div class="row">${im({c:4,s:'w'})}<div>L- eller T-form: indpakket slik<small>Eksploderer og fjerner slik omkring sig</small></div></div>
-  <div class="row">${im({c:-1,s:'b'})}<div>5 på stribe: regnbuekugle<small>Byt den med et slik for at fjerne alle af den farve</small></div></div>
-  <div class="row">${im({c:5,s:'v'})}<div>Byt to specialslik med hinanden<small>Så får du en ekstra stor effekt</small></div></div>
-  </div><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+/* ===================== 2.3.1: samlet liste over alle mekanikker + hjælp =====================
+   Hver mekanik har id, afsnit, ikon (som på brættet), dansk og tysk navn og forklaring.
+   Testen i testpakken fejler, hvis en mekanik i spillet mangler her, eller hvis dansk eller tysk tekst mangler.
+   Ny forhindring/mål/booster? Tilføj den her (og i CFG_MECH nedenfor), ellers fejler testen. */
+const HSEC=[['how','Sådan spiller du','So wird gespielt'],['special','Specialslik','Spezialbonbons'],['goal','Mål','Ziele'],['obst','Forhindringer','Hindernisse'],['boost','Evner','Hilfen']];
+const hImg=src=>`<img alt="" src="${src}">`,hSpr=(c,s)=>hImg(spr({c,s}).toDataURL()),hNum=t=>`<span class="hnum">${t}</span>`,hTwo=(a,b)=>`<span class="h2i">${a}${b}</span>`;
+const HOLE_SVG='<svg viewBox="0 0 40 40" width="40" height="40"><rect x="4" y="4" width="32" height="32" rx="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4" opacity=".55"/></svg>';
+const MECH=[
+ // Sådan spiller du
+ {id:'match',sec:'how',ic:()=>hSpr(2,''),da:['Byt slik','Byt to slik ved siden af hinanden. 3 eller flere ens på stribe forsvinder og giver point.'],de:['Bonbons tauschen','Tausche zwei benachbarte Bonbons. 3 oder mehr gleiche in einer Reihe verschwinden und geben Punkte.']},
+ {id:'moves',sec:'how',ic:()=>hNum('20'),da:['Træk','Hvert byt koster ét træk. Klar målet, før trækkene slipper op.'],de:['Züge','Jeder Tausch kostet einen Zug. Schaffe das Ziel, bevor die Züge aufgebraucht sind.']},
+ {id:'cascade',sec:'how',ic:()=>hTwo(hSpr(1,''),hSpr(1,'')),da:['Kæder','Når nyt slik falder ned og laver match af sig selv, giver hvert led i kæden flere point.'],de:['Ketten','Wenn neue Bonbons fallen und von selbst Matches bilden, gibt jedes Glied der Kette mehr Punkte.']},
+ {id:'stars',sec:'how',ic:()=>`<span class="hstar">${STAR}</span>`,da:['Stjerner','1 stjerne for at klare målet. 2 og 3 stjerner kræver flere point. Grænserne står på startskærmen og under stjernebjælken, og de er inkl. bonus.'],de:['Sterne','1 Stern für das geschaffte Ziel. 2 und 3 Sterne brauchen mehr Punkte. Die Grenzen stehen auf dem Startbildschirm und unter der Sternleiste und gelten inkl. Bonus.']},
+ {id:'bonus',sec:'how',ic:()=>hSpr(3,'v'),da:['Sukkerstorm-bonus','Når målet er klaret, bliver hvert træk, du har tilbage, til et stribet slik, der eksploderer: 300 point pr. træk plus point for alt, der ryddes.'],de:['Zuckersturm-Bonus','Ist das Ziel geschafft, wird jeder übrige Zug zu einem gestreiften Bonbon, das explodiert: 300 Punkte pro Zug plus Punkte für alles, was abgeräumt wird.']},
+ // Specialslik
+ {id:'s_h',sec:'special',ic:()=>hSpr(0,'h'),da:['Stribet slik','4 på stribe. Når det rammes, rydder det en hel række eller kolonne, som striberne viser.'],de:['Gestreiftes Bonbon','4 in einer Reihe. Wird es getroffen, räumt es eine ganze Reihe oder Spalte, wie die Streifen zeigen.']},
+ {id:'s_w',sec:'special',ic:()=>hSpr(4,'w'),da:['Indpakket slik','L- eller T-form. Eksploderer og rydder slik op til 2 felter væk til alle sider.'],de:['Verpacktes Bonbon','L- oder T-Form. Explodiert und räumt Bonbons bis zu 2 Felder in alle Richtungen.']},
+ {id:'s_b',sec:'special',ic:()=>hSpr(-1,'b'),da:['Regnbuekugle','5 på stribe. Byt den med et slik for at fjerne alle af den farve. Rammes den af en eksplosion, fjerner den den farve, der er flest af.'],de:['Regenbogenkugel','5 in einer Reihe. Tausche sie mit einem Bonbon, um alle dieser Farbe zu entfernen. Trifft sie eine Explosion, entfernt sie die häufigste Farbe.']},
+ {id:'c_hh',sec:'special',ic:()=>hTwo(hSpr(0,'h'),hSpr(5,'v')),da:['Stribet + stribet','Byt to stribede slik: rydder både hele rækken og hele kolonnen.'],de:['Gestreift + gestreift','Tausche zwei gestreifte Bonbons: räumt die ganze Reihe und die ganze Spalte.']},
+ {id:'c_hw',sec:'special',ic:()=>hTwo(hSpr(0,'h'),hSpr(4,'w')),da:['Stribet + indpakket','Rydder 3 hele rækker og 3 hele kolonner på én gang.'],de:['Gestreift + verpackt','Räumt 3 ganze Reihen und 3 ganze Spalten auf einmal.']},
+ {id:'c_ww',sec:'special',ic:()=>hTwo(hSpr(4,'w'),hSpr(2,'w')),da:['Indpakket + indpakket','Stor eksplosion, der rydder 5 × 5 felter.'],de:['Verpackt + verpackt','Große Explosion, die 5 × 5 Felder räumt.']},
+ {id:'c_bs',sec:'special',ic:()=>hTwo(hSpr(-1,'b'),hSpr(0,'h')),da:['Regnbue + specialslik','Alle slik i det andet sliks farve bliver til samme slags specialslik og eksploderer.'],de:['Regenbogen + Spezialbonbon','Alle Bonbons in der Farbe des anderen Bonbons werden zu dieser Art Spezialbonbon und explodieren.']},
+ {id:'c_bb',sec:'special',ic:()=>hTwo(hSpr(-1,'b'),hSpr(-1,'b')),da:['Regnbue + regnbue','Rydder hele brættet.'],de:['Regenbogen + Regenbogen','Räumt das ganze Spielfeld.']},
+ // Mål
+ {id:'g_score',sec:'goal',ic:()=>hNum('1000'),da:['Pointmål','Nå det viste antal point, før trækkene slipper op.'],de:['Punkteziel','Erreiche die angezeigte Punktzahl, bevor die Züge aufgebraucht sind.']},
+ {id:'g_collect',sec:'goal',ic:()=>hSpr(0,''),da:['Saml slik','Ryd slik i de viste farver. Hvert slik i farven tæller ned, også når et specialslik rydder det.'],de:['Bonbons sammeln','Räume Bonbons in den angezeigten Farben ab. Jedes Bonbon dieser Farbe zählt, auch wenn ein Spezialbonbon es abräumt.']},
+ {id:'g_jelly',sec:'goal',ic:()=>'<i class="jl"></i>',da:['Fjern gelé','Ryd slikket på alle lyserøde felter, til al gelé er væk.'],de:['Gelee entfernen','Räume die Bonbons auf allen rosa Feldern ab, bis kein Gelee mehr übrig ist.']},
+ {id:'g_box',sec:'goal',ic:()=>hImg(boxIcon()),da:['Knus kasser','Knus alle kasser på brættet.'],de:['Kisten zerschlagen','Zerschlage alle Kisten auf dem Spielfeld.']},
+ {id:'g_ing',sec:'goal',ic:()=>hImg(icon(-2)),da:['Få kirsebær ned','Få det viste antal kirsebær helt ned til pilene i bunden.'],de:['Kirschen nach unten bringen','Bringe die angezeigte Zahl Kirschen ganz nach unten zu den Pfeilen.']},
+ {id:'g_sp',sec:'goal',ic:()=>hSpr(0,'h'),da:['Lav specialslik','Lav det viste antal specialslik: 4 på stribe, L- eller T-form eller 5 på stribe.'],de:['Spezialbonbons machen','Mache die angezeigte Zahl Spezialbonbons: 4 in einer Reihe, L- oder T-Form oder 5 in einer Reihe.']},
+ {id:'g_ord',sec:'goal',ic:()=>`<span class="hmimi">${MIMI}</span>`,da:['Mimis bestilling','Mimi bestiller fx kasse-lag, sukkerlag, gelé, kirsebær eller specialslik. Tallene øverst tæller ned. Specialslik tæller kun, når du selv laver dem.'],de:['Mimis Bestellung','Mimi bestellt z. B. Kistenschichten, Zuckerschichten, Gelee, Kirschen oder Spezialbonbons. Die Zahlen oben zählen herunter. Spezialbonbons zählen nur, wenn du sie selbst machst.']},
+ {id:'g_two',sec:'goal',ic:()=>hNum('2'),da:['To mål','Nogle baner har to mål. Begge skal klares.'],de:['Zwei Ziele','Manche Level haben zwei Ziele. Beide müssen geschafft werden.']},
+ {id:'daily',sec:'goal',ic:()=>hNum('★'),da:['Dagens udfordring','En ny bane hver dag fra bane 16 med 3 forsøg. Klar den for 100 mønter og en booster.'],de:['Tagesaufgabe','Ab Level 16 jeden Tag ein neues Level mit 3 Versuchen. Schaffe es für 100 Münzen und eine Hilfe.']},
+ // Forhindringer
+ {id:'o_jel',sec:'obst',ic:()=>'<i class="jl"></i>',da:['Gelé','Ligger under slikket. Ryd slikket oven på den for at fjerne ét lag. Mørk gelé har 2 lag.'],de:['Gelee','Liegt unter den Bonbons. Räume das Bonbon darauf ab, um eine Schicht zu entfernen. Dunkles Gelee hat 2 Schichten.']},
+ {id:'o_box',sec:'obst',ic:()=>hImg(boxIcon()),da:['Kasse','Fylder et felt. Lav match lige ved siden af, eller ram den med specialslik eller hammer. Mørke kasser har 2 lag.'],de:['Kiste','Belegt ein Feld. Mach ein Match direkt daneben oder triff sie mit einem Spezialbonbon oder dem Hammer. Dunkle Kisten haben 2 Schichten.']},
+ {id:'o_lock',sec:'obst',ic:()=>hImg(lockIcon()),da:['Lakridslås','Slikket kan ikke flyttes. Lav et match med det, eller ram det med specialslik eller hammer, for at åbne låsen.'],de:['Lakritzschloss','Das Bonbon lässt sich nicht bewegen. Mach ein Match damit oder triff es mit einem Spezialbonbon oder dem Hammer, um das Schloss zu öffnen.']},
+ {id:'o_ing',sec:'obst',ic:()=>hImg(icon(-2)),da:['Kirsebær','Kan ikke matches. Ryd slikket under det, så falder det ned. I bunden af brættet bliver det samlet og giver 1.000 point.'],de:['Kirsche','Kann nicht gematcht werden. Räume die Bonbons darunter ab, dann fällt sie. Unten angekommen wird sie eingesammelt und gibt 1.000 Punkte.']},
+ {id:'o_gl',sec:'obst',ic:()=>hImg(glIcon()),da:['Sukkerlag','1–3 lag over et slik, som er låst. Match lige ved siden af, specialslik, hammer eller bonus fjerner ét lag ad gangen. Prikkerne viser lagene.'],de:['Zuckerschicht','1–3 Schichten über einem Bonbon, das festsitzt. Ein Match direkt daneben, ein Spezialbonbon, der Hammer oder der Bonus entfernt je eine Schicht. Die Punkte zeigen die Schichten.']},
+ {id:'o_mach',sec:'obst',ic:()=>hImg(machIcon()),da:['Slikmaskine','Tallet tæller ned for hvert træk. Ved 0 laver den et sukkerlag eller en kasse, som ikonet viser, og starter forfra. Ram den med match ved siden af, specialslik eller hammer, til dens liv er væk.'],de:['Bonbonmaschine','Die Zahl zählt bei jedem Zug herunter. Bei 0 macht sie eine Zuckerschicht oder eine Kiste, wie das Symbol zeigt, und beginnt von vorn. Triff sie mit Matches daneben, Spezialbonbons oder dem Hammer, bis ihre Leben weg sind.']},
+ {id:'o_hole',sec:'obst',ic:()=>HOLE_SVG,da:['Huller','Tomme felter uden slik. Slik falder bare forbi dem.'],de:['Löcher','Leere Felder ohne Bonbons. Bonbons fallen einfach daran vorbei.']},
+ // Evner
+ {id:'b_hammer',sec:'boost',ic:()=>`<span class="hico">${ico('hammer')}</span>`,da:['Hammer','Tryk på et felt for at knuse det. Rammer også kasser, låse, sukkerlag og maskiner. Koster ikke et træk.'],de:['Hammer','Tippe auf ein Feld, um es zu zerschlagen. Trifft auch Kisten, Schlösser, Zuckerschichten und Maschinen. Kostet keinen Zug.']},
+ {id:'b_shuffle',sec:'boost',ic:()=>`<span class="hico">${ico('shuffle')}</span>`,da:['Bland','Blander brættet. Kasser og maskiner står fast, og slik under lås eller sukkerlag bliver liggende.'],de:['Mischen','Mischt das Spielfeld. Kisten und Maschinen bleiben stehen, Bonbons unter Schloss oder Zuckerschicht bleiben liegen.']},
+ {id:'b_stripe',sec:'boost',ic:()=>`<span class="hico">${ico('stripe')}</span>`,da:['Striber','Gør 3 tilfældige slik stribede.'],de:['Streifen','Macht 3 zufällige Bonbons gestreift.']},
+ {id:'b_moves',sec:'boost',ic:()=>`<span class="hico">${ico('moves')}</span>`,da:['+3 træk','Giver 3 ekstra træk midt i en bane.'],de:['+3 Züge','Gibt 3 zusätzliche Züge mitten im Level.']},
+ {id:'b_bomb',sec:'boost',ic:()=>`<span class="hico">${ico('bomb')}</span>`,da:['Regnbue','Gør et tilfældigt slik til en regnbuekugle.'],de:['Regenbogen','Macht ein zufälliges Bonbon zur Regenbogenkugel.']},
+ {id:'pre',sec:'boost',ic:()=>`<span class="hico">${ico('stripe')}</span>`,da:['Boostere før banen','Fra bane 15 kan du tage højst 2 med ind i banen: Striber, Regnbue eller +3 træk.'],de:['Hilfen vor dem Level','Ab Level 15 kannst du höchstens 2 mit ins Level nehmen: Streifen, Regenbogen oder +3 Züge.']},
+ {id:'streak',sec:'boost',ic:()=>`<span class="hico" style="color:#ff7a1a">${FLAME}</span>`,da:['Sejrsstreak','Fra bane 15: Klar nye baner i træk for en startbonus. 1 sejr giver et stribet slik, 2 et indpakket og 3 en regnbuekugle. Et tab på den nyeste bane nulstiller den.'],de:['Siegesserie','Ab Level 15: Schaffe neue Level hintereinander für einen Startbonus. 1 Sieg gibt ein gestreiftes Bonbon, 2 ein verpacktes und 3 eine Regenbogenkugel. Eine Niederlage im neuesten Level setzt sie zurück.']},
+ {id:'more5',sec:'boost',ic:()=>hNum('+5'),da:['+5 træk efter tab','Køb 5 ekstra træk for 60 mønter, når trækkene slipper op. På den nyeste bane får du også din sejrsstreak tilbage.'],de:['+5 Züge nach Niederlage','Kaufe 5 zusätzliche Züge für 60 Münzen, wenn die Züge aufgebraucht sind. Im neuesten Level bekommst du auch deine Siegesserie zurück.']}
+];
+const MECH_BY={};MECH.forEach(m=>MECH_BY[m.id]=m);
+/* hvilke felter i en banes opsætning der er mekanikker (resten er almindelige data) */
+const CFG_MECH={jel:'o_jel',box:'o_box',lock:'o_lock',gl:'o_gl',mach:'o_mach',ing:'o_ing',mask:'o_hole',ord:'g_ord',items:'g_collect',target:'g_score',sp:'g_sp'};
+const CFG_PLAIN=['n','nc','w','pat','moves','s1','s2','s3','goals','type','need','mv','tut','pre','tutMove','jshape','hand3','mm','rawMoves','daily','seed','baseN','dboost','g2','g','k64','hits','dailyDate'];
+const ORD_HELP={gl:'o_gl',box:'o_box',lock:'o_lock',jel:'o_jel',ing:'o_ing',h:'s_h',w:'s_w',b:'s_b',mach:'o_mach'};
+/* tyske tekster ind i oversættelsessystemet */
+MECH.forEach(m=>{DE_EX[m.da[0]]=m.de[0];DE_EX[m.da[1]]=m.de[1]});HSEC.forEach(s=>DE_EX[s[1]]=s[2]);
+/* forhindringer og mål på en bane */
+function levelMechs(c){const a=[],any=x=>x&&x.flat().some(v=>v>0);
+  if(any(c.jel))a.push('o_jel');if(any(c.box))a.push('o_box');if(any(c.lock))a.push('o_lock');if(c.ing)a.push('o_ing');if(any(c.gl))a.push('o_gl');if(c.mach&&c.mach.length)a.push('o_mach');if(c.mask.flat().some(v=>!v))a.push('o_hole');
+  return a}
+/* første gang en mekanik dukker op: lille kort før banen. Flaget er tutorial-flaget, så den, der har set tippet, ikke får kortet. */
+const CARD_FLAG={o_jel:'jelly',o_box:'box',o_lock:'lock',o_ing:'ing',o_gl:'glaze',o_mach:'machine',o_hole:'holes',g_ord:'order'};
+const introCache={};
+function introLv(id){if(introCache[id])return introCache[id];for(let n=1;n<=200;n++){const c=makeLevel(n);if(levelMechs(c).includes(id)||(id==='g_ord'&&c.ord))return introCache[id]=n}return introCache[id]=9999}
+function nextCard(){if(!cfg||isDaily||FAST)return null;
+  const ids=[...levelMechs(cfg)];if(cfg.ord)ids.push('g_ord');
+  /* klassiske forhindringer (bane 1-60) havde tutorial-tip på deres første bane: er spilleren forbi den bane, regnes de som set.
+     De nye fra 2.3 (sukkerlag, maskine, bestilling) vises, indtil spilleren har set deres tip eller kort. */
+  return ids.find(id=>{const f=CARD_FLAG[id];if(!f||save.tut[f]||cfg.tut===f)return false;const il=introLv(id);return!(il<=60&&save.max>il)})||null}
+function mechCard(){const id=nextCard();if(!id)return false;const m=MECH_BY[id];
+  open(`<div class="mcard"><div class="hi big">${m.ic()}</div><p class="mlbl">Ny på brættet</p><h2>${m.da[0]}</h2><p>${m.da[1]}</p></div><div class="btns"><button class="main" data-a="mok" data-id="${id}">Forstået</button></div>`);
+  card.dataset.view='mcard';return true}
+function helpRow(m,hl){return`<div class="hrow${hl===m.id?' hl':''}" id="h-${m.id}"><div class="hi">${m.ic()}</div><div><b>${m.da[0]}</b><small>${m.da[1]}</small></div></div>`}
+function howTo(focus,back){
+  const secs=HSEC.map(s=>`<section class="hsec" id="hs-${s[0]}"><h3>${s[1]}</h3>${MECH.filter(m=>m.sec===s[0]).map(m=>helpRow(m,focus)).join('')}</section>`).join('');
+  open(`<h2>Sådan spiller du</h2><nav class="hnav">${HSEC.map(s=>`<button data-hs="${s[0]}">${s[1]}</button>`).join('')}</nav><div class="hbody" id="hbody">${secs}</div><div class="btns hfoot"><button class="main" data-a="${back?'hback':'close'}"${back?` data-n="${back}"`:''}>Luk</button></div>`);
+  card.dataset.view='help';
+  if(focus){const e=$('h-'+focus);if(e){const hb=$('hbody');hb.scrollTop=e.offsetTop-hb.offsetTop-8}}
 }
 const tipEl=$('tip');let tipKey=null,tipHl=null;
 function showTip(key,text,hl){
@@ -1758,7 +1846,7 @@ function hideTip(all){
   if(tipKey)save.tut[tipKey]=1;if(all)save.tut.skip=1;persist();
   tipEl.hidden=true;tipOn=false;tipKey=null;if(tipHl){tipHl.classList.remove('hl');tipHl=null}
   lastAct=Date.now()-(cfg&&cfg.tutMove&&!cfg.tutUsed?6000:0);
-  {const nk=nextNewTip();if(nk){setTimeout(()=>{if(!tipOn)showTipNew(nk)},250);return}}
+  if(nextCard()){setTimeout(()=>{if(!tipOn&&!modal.classList.contains('open'))mechCard()},250);return}
   setTimeout(gift,300);
 }
 $('tipOk').onclick=()=>hideTip(false);$('tipSkip').onclick=()=>hideTip(true);
@@ -1882,9 +1970,10 @@ function start(n,o){
     if(cfg.tut==='boost'&&!save.tut.boost&&!save.tut.skip&&!FAST&&save.inv.hammer<1){save.inv.hammer=1;persist();renderBoost()}
     if(showTip(cfg.tut,TUT[cfg.tut],cfg.tut==='boost'?$('boost'):null)&&cfg.tutMove){hint=cfg.tutMove}
   }else if(cfg.tutMove)lastAct=Date.now()-6000;
-  if(!isDaily&&!tipOn){const nk=nextNewTip();if(nk)showTipNew(nk)}
+  if(!isDaily&&!tipOn&&!FAST)setTimeout(()=>{if(!tipOn&&!modal.classList.contains('open'))mechCard()},60);
 }
 /* tips til 2.3-mekanikker vises første gang, uanset banenummer og uanset tidligere "spring over" */
+function afterCards(){setTimeout(gift,300)}
 function nextNewTip(){if(!cfg||isDaily)return null;return['glaze','machine','order'].find(k=>!save.tut[k]&&(k==='glaze'?!!(cfg.gl&&cfg.gl.flat().some(Boolean)):k==='machine'?!!(cfg.mach&&cfg.mach.length):!!cfg.ord))||null}
 function showTipNew(key){if(FAST||save.tut[key])return false;tipKey=key;tipOn=true;$('tipT').textContent=TUT[key];tipEl.hidden=false;if(key==='order'){tipHl=$('goal');tipHl.classList.add('hl')}return true}
 function news61(){
@@ -1936,7 +2025,7 @@ fixSave();applyTheme();coinsUI();size();start(save.last>=1&&save.last<=save.max?
 document.addEventListener('visibilitychange',()=>{lastT=0;need=true;if(document.visibilityState==='hidden'){flushSave();musicStop()}else musicStart()});
 window.addEventListener('pagehide',flushSave);
 if(!FAST)setInterval(gift,20000);
-if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,bonus,ui,makeClassic,tickMach,blast,reshuffle,applyPre,cascade2:cascade,findMatches2:findMatches,useHammer,news61,get gl(){return gl},get mach(){return mach},get ord(){return ord},get box(){return box},validNew,genNew,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
+if(window.__SSTEST||FAST)window.__ss={get grid(){return grid},get cfg(){return cfg},get moves(){return moves},set moves(v){moves=v},get score(){return score},set score(v){score=v},get goal(){return goal},get ended(){return ended},get busy(){return busy},get jel(){return jel},get L(){return L},trySwap,bestMove,findMove,start,cascade,famSync,totalStars,dailyConsole,bonus,ui,MECH,CFG_MECH,CFG_PLAIN,ORD_HELP,BOOST,levelMechs,nextCard,howTo,DE_EX,makeClassic,tickMach,blast,reshuffle,applyPre,cascade2:cascade,findMatches2:findMatches,useHammer,news61,get gl(){return gl},get mach(){return mach},get ord(){return ord},get box(){return box},validNew,genNew,famPrefill:()=>famPrefill,dailyCfg,dailyNow,dailyStart,get isDaily(){return isDaily},musicState:()=>({ac:!!AC,on:!!musT,g:!!musG}),get curWorld(){return curWorld},get mimiState(){return mimiState},get lock(){return lock},get tipOn(){return tipOn},check,win,lose,useHammer,makeLevel,starsFor,done,jellyLeft,save:()=>save,fixSave,clean,makeCode,readCode,giftTaken,today,get stats(){return stats},get bonusPts(){return bonusPts},evalSwap,findMatches};
 }
 </script>
 </body>
