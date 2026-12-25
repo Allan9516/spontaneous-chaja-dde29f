@@ -653,12 +653,22 @@ function finishNew(c,need){
   const ng=c.gl.flat().filter(Boolean).length;need*=1+ng*.035+c.mach.reduce((a,m)=>a+(m.make==='box'?.16:.12),0)+c.lock.flat().filter(Boolean).length*.012;
   c.need=need;const tight=Math.max(.9,1-(c.n-30)/2500);
   c.rawMoves=need*SLACK[c.w]*(c.mm||1)*tight;c.moves=Math.max(10,Math.min(45,Math.round(c.rawMoves)));
-  c.mv=RATE.pts[c.nc]*k64;const base=c.type==='score'?c.target:need*c.mv;
-  c.s1=c.type==='score'?c.target:Math.round(base*.35/50)*50;
-  c.s2=Math.max(c.s1+250,Math.round((base*.9+c.moves*.1*BONUS_EST)/50)*50);
-  c.s3=Math.max(c.s2+250,Math.round((base+c.moves*.5*BONUS_EST)/50)*50);
+  c.mv=RATE.pts[c.nc]*k64;
+  if(c.type==='score'){c.s1=c.target;c.s2=Math.max(c.s1+250,Math.round((c.target*.9+c.moves*.1*BONUS_EST)/50)*50);c.s3=Math.max(c.s2+250,Math.round((c.target+c.moves*.5*BONUS_EST)/50)*50);return c}
+  /* stjerner ud fra de point, en god runde faktisk får: point for det, der ryddes (kasser, lag, maskiner, kirsebær, specialslik)
+     + almindelige point for de træk, der bruges + Sukkerstorm-bonus for resten. 3 stjerner = færdig med ca. halvdelen af trækkene tilbage.
+     (Før brugte formlen banens sværhed (need) som pointmål, og det gav for høje grænser på baner med dyre mål.) */
+  const mp=matPts(c),P=u=>mp+u*c.moves*c.mv;
+  c.s1=Math.round(P(1)*.35/50)*50;
+  c.s2=Math.max(c.s1+250,Math.round((P(.85)*.85+c.moves*.05*BONUS_EST)/50)*50);
+  // men aldrig så lavt, at en klaring på sidste træk giver 3 stjerner
+  c.s3=Math.max(c.s2+250,Math.round(Math.max(P(.5)+c.moves*.5*BONUS_EST*.9,P(1)+c.moves*.25*BONUS_EST)/50)*50);
   return c;
 }
+function matPts(c){const o=c.ord||{},gk=c.goals.map(g=>g.k);let p=0;
+  p+=100*((o.gl||0)+(o.box||0)+(o.lock||0))+1000*(o.ing||0)+200*((o.h||0)+(o.w||0))+400*(o.b||0)+600*(o.mach||0);
+  if(gk.includes('box'))p+=100*cnt2(c.box);if(gk.includes('ing'))p+=1000*(c.ing||0);if(gk.includes('sp'))p+=200*(c.sp||0);
+  return p}
 /* behov for de klassiske mål, regnet som i makeClassic */
 function goalNeed(c,k){const nb=c.box.flat().filter(Boolean).length,k64=(c.mask.flat().filter(Boolean).length-nb-c.mach.length)/64;
   if(k==='score')return c.target/(RATE.pts[c.nc]*k64);
