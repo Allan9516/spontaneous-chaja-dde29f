@@ -35,7 +35,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 Fredoka,ui
 .it{display:inline-flex;align-items:center;gap:4px;font-size:22px;font-weight:700}
 .it img{width:30px;height:30px}
 .jl{display:inline-block;width:24px;height:24px;border-radius:7px;background:#ff6cc0;box-shadow:inset 0 0 0 3px #d4268c}
-.bar{flex:1;position:relative;height:16px;background:var(--card);border-radius:10px;overflow:visible}
+.barw{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#need{font-size:10.5px;line-height:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}#need small{font-size:9.5px;opacity:.7}@media(max-width:340px){#need{font-size:10px}#need small{font-size:9px}}
+.thr{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);z-index:6;background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;line-height:1.5;white-space:nowrap}.thr b,.thrp b{color:var(--gold)}.thr small,.thrp small{font-size:11px;opacity:.7}
+.thrp{font-size:13px;margin:0;opacity:.9}
+.bar{width:100%;position:relative;height:16px;background:var(--card);border-radius:10px;overflow:visible}
 #fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#ff7aa2,var(--acc));transition:width .3s}
 .bar i{position:absolute;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);background:var(--card);border-radius:50%;display:grid;place-items:center}
 .bar i svg{width:16px;height:16px;fill:light-dark(#e6c9d4,#4a3550)}
@@ -185,7 +189,7 @@ button:active{transform:translateY(2px);box-shadow:none}
     <div class="pill goal" id="goal"></div>
     <div class="pill mv" id="mvp"><small>Træk</small><b id="mv">20</b></div>
   </div>
-  <div class="mrow"><div class="mimi calm" id="mimi" aria-hidden="true"></div><div class="bub" id="bub" aria-live="polite"></div><div class="bar"><div id="fill"></div><i id="st1"></i><i id="st2"></i><i id="st3"></i></div><span class="stk" id="stk"></span></div>
+  <div class="mrow"><div class="mimi calm" id="mimi" aria-hidden="true"></div><div class="bub" id="bub" aria-live="polite"></div><div class="barw" id="barw" role="button" tabindex="0" aria-label="Vis pointgrænser for stjerner"><div class="bar"><div id="fill"></div><i id="st1"></i><i id="st2"></i><i id="st3"></i></div><div id="need" aria-live="off"></div><div class="thr" id="thr" hidden></div></div><span class="stk" id="stk"></span></div>
   <div id="wrap"><canvas id="board" role="application" aria-label="Spillebræt – swipe eller tryk for at bytte slik"></canvas><div class="banner" id="banner" aria-live="polite"></div><div class="tip" id="tip" hidden role="dialog" aria-live="polite"><p id="tipT"></p><div class="btns"><button id="tipSkip">Spring over</button><button class="main" id="tipOk">OK</button></div></div></div>
   <div class="boost" id="boost" aria-label="Boostere"></div>
   <div class="foot">
@@ -1146,6 +1150,18 @@ async function bonus(){
 
 /* ---------- visning ---------- */
 function banner(t){const b=$('banner');b.textContent=t;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),1100)}
+/* visning af stjernegrænser (ændrer ikke grænserne) */
+const scoreStar1=c=>c.type==='score'&&c.goals.length===1;
+function needHtml(){
+  if(!cfg)return'';const c=cfg;
+  if(scoreStar1(c)&&score<c.s1)return`<span>Mangler ${fmt(c.s1-score)} point til 1. stjerne</span> <small>inkl. bonus</small>`;
+  if(score<c.s2)return`<span>Mangler ${fmt(c.s2-score)} point til 2. stjerne</span> <small>inkl. bonus</small>`;
+  if(score<c.s3)return`<span>Mangler ${fmt(c.s3-score)} point til 3. stjerne</span> <small>inkl. bonus</small>`;
+  return done()?'<span>3 stjerner sikret</span>':'<span>Point til 3 stjerner nået</span> <small>klar målet</small>';
+}
+function thrHtml(c){return`<div><b>★</b> <span>${scoreStar1(c)?fmt(c.s1)+' point':'Klar målet'}</span></div><div><b>★★</b> <span>${fmt(c.s2)} point</span></div><div><b>★★★</b> <span>${fmt(c.s3)} point</span></div><small>inkl. bonus</small>`}
+let thrT=0;
+function toggleThr(){const t=$('thr');if(!cfg)return;if(!t.hidden){t.hidden=true;return}t.innerHTML=thrHtml(cfg);t.hidden=false;clearTimeout(thrT);thrT=setTimeout(()=>{t.hidden=true},4000)}
 function ui(){
   $('lv').textContent=isDaily?'★':L;$('lvl').textContent=isDaily?'Dag':'Bane';$('mv').textContent=Math.max(0,moves);
   {const sh=!isDaily&&save.streak>0?FLAME.replace('<svg','<svg style="fill:#ff7a1a"')+save.streak:'';const se=$('stk');if(se._h!==sh){se.innerHTML=sh;se._h=sh;sh?se.setAttribute('aria-label','Sejrsstreak '+save.streak):se.removeAttribute('aria-label')}}
@@ -1153,6 +1169,7 @@ function ui(){
   $('sc').textContent=fmt(score);
   $('fill').style.width=Math.min(100,score/cfg.s3*100)+'%';
   [['st1',cfg.s1],['st2',cfg.s2],['st3',cfg.s3]].forEach(([id,v],i)=>{const e=$(id);e.style.left=Math.min(100,v/cfg.s3*100)+'%';e.classList.toggle('on',i===0?done():score>=v)});
+  {const nh=needHtml(),ne=$('need');if(ne._h!==nh){ne.innerHTML=nh;ne._h=nh}}
   const gEl=$('goal'),two=cfg.goals.length>1,ok=v=>v>0?v:'✓';
   const LBL={score:'Nå',collect:'Saml',jelly:'Fjern gelé',box:'Knus kasser',ing:'Få kirsebær ned',sp:'Lav specialslik',ord:'Mimis bestilling'};
   let gh=`<span class="lbl">${two?'Mål':LBL[cfg.goals[0].k]}</span>`;
@@ -1474,7 +1491,7 @@ async function famAction(a,b){
 /* ---------- skærme ---------- */
 
 /* ---------- sprog: dansk / tysk ---------- */
-const DE_EX={'Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
+const DE_EX={'Vis pointgrænser for stjerner':'Punktegrenzen für Sterne zeigen','inkl. bonus':'inkl. Bonus','3 stjerner sikret':'3 Sterne sicher','Point til 3 stjerner nået':'Punkte für 3 Sterne erreicht','klar målet':'Ziel schaffen','Klar målet':'Ziel schaffen','Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
 'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
 'Du fik:':'Du hast bekommen:','Du har':'Du hast','Hentet!':'Geladen!','Dagens gave':'Geschenk des Tages','Ikke flere træk':'Keine Züge mehr','Prøv igen':'Nochmal','Spil igen':'Nochmal spielen','Næste bane':'Nächstes Level',
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
@@ -1542,7 +1559,7 @@ const DE_PH=[
 ['Mister telefonen familien, kan du joine igen med koden. Så kommer du på listen igen, og den, der oprettede familien, kan fjerne den gamle række.','Verliert das Handy die Familie, kannst du mit dem Code erneut beitreten. Dann stehst du wieder auf der Liste, und wer die Familie gegründet hat, kann die alte Zeile entfernen.'],
 ['Vil du forlade familien? Din række slettes fra ranglisten. Dine baner, stjerner og mønter på telefonen bliver ikke rørt.','Möchtest du die Familie verlassen? Deine Zeile wird aus der Rangliste gelöscht. Deine Level, Sterne und Münzen auf dem Handy bleiben unberührt.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
 const deW=w=>DE_EX[w]||w;
-const DE_RX=[[/^for (\d+) dage siden$/g,'vor $1 Tagen'],[/^Ugen \+([\d.]+)$/g,'Woche +$1'],[/^(\d+) spillere · ★ ([\d.]+) i alt$/g,'$1 Spieler · ★ $2 insgesamt'],[/^Fjern (.+) fra familien\?$/g,'$1 aus der Familie entfernen?'],[/^Fjern (.+)$/g,'$1 entfernen'],[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
+const DE_RX=[[/^Mangler ([\d.]+) point til (\d)\. stjerne$/g,'Noch $1 Punkte bis Stern $2'],[/^([\d.]+) point$/g,'$1 Punkte'],[/^for (\d+) dage siden$/g,'vor $1 Tagen'],[/^Ugen \+([\d.]+)$/g,'Woche +$1'],[/^(\d+) spillere · ★ ([\d.]+) i alt$/g,'$1 Spieler · ★ $2 insgesamt'],[/^Fjern (.+) fra familien\?$/g,'$1 aus der Familie entfernen?'],[/^Fjern (.+)$/g,'$1 entfernen'],[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
 [/^Forsøg tilbage: (\d+) af 3$/g,'Versuche übrig: $1 von 3'],[/^Bedste point i dag: ([\d.]+)$/g,'Beste Punkte heute: $1'],[/^Belønning: 100 mønter \+ 1 (.+)$/g,(m,a)=>'Belohnung: 100 Münzen + 1 '+deW(a)],
 [/^har (\d+)$/g,'hast $1'],[/^Sejrsstreak (\d)$/g,'Siegesserie $1'],[/^\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)$/g,(m,a)=>'+1 '+deW(a)],[/heraf Sukkerstorm-bonus ([\d.]+)/g,'davon Zuckersturm-Bonus $1'],[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
 [/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
@@ -1657,7 +1674,7 @@ function preLevel(n,keep){
   }
   open(`<div class="pre" style="display:flex;flex-direction:column;gap:8px">${mimiBig('calm')}<div class="wstrip" style="background:${w[1]}">${worldArt(worldIdx(n))}<span>${w[0]}</span></div><h2>Bane ${n}</h2>
   <p>Mål</p>${goalHtml(c)}${obs.length?`<div class="goalrow" style="font-size:14px">${obs.join('')}</div>`:''}
-  <p><b style="font-size:24px">${c.moves}</b> træk</p>${stars(best)}<p style="font-size:13px;opacity:.7">${best?'Dine bedste stjerner':'Ikke klaret endnu'}</p>${extra}
+  <p><b style="font-size:24px">${c.moves}</b> træk</p><p class="thrp"><b>★</b> <span>${scoreStar1(c)?fmt(c.s1)+' point':'Klar målet'}</span> · <b>★★</b> <span>${fmt(c.s2)}</span> · <b>★★★</b> <span>${fmt(c.s3)} point</span> <small>inkl. bonus</small></p>${stars(best)}<p style="font-size:13px;opacity:.7">${best?'Dine bedste stjerner':'Ikke klaret endnu'}</p>${extra}
   <div class="btns"><button data-a="levels">Baner</button><button data-a="shop">Butik</button><button class="main" data-play="${n}">Spil</button></div></div>`);
 }
 /* daglige missioner */
@@ -1746,6 +1763,7 @@ function hideTip(all){
 }
 $('tipOk').onclick=()=>hideTip(false);$('tipSkip').onclick=()=>hideTip(true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)sfx('btn')});
+$('barw').addEventListener('click',toggleThr);$('barw').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleThr()}});
 $('bSet').onclick=()=>{if(!busy)settings()};
 $('bLevels').onclick=levels;
 $('bShop').onclick=()=>{if(!busy)shop()};
