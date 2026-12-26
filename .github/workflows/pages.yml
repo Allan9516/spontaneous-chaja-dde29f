@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Sæt byggenummer (bruges til automatisk opdatering)
+        run: sed -i "s/const BUILD='__BUILD__'/const BUILD='${GITHUB_SHA}'/" index.html && grep -q "const BUILD='${GITHUB_SHA}'" index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
