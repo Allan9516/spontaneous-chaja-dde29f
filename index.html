@@ -19,7 +19,7 @@
    PICTURE: selve spillebrættet fylder skærmen
    COLOUR and TYPE: hindbærpink grund, dyb petrol bakke, Fredoka rund
    LAYOUT: bane/mål/træk øverst, stjernebjælke, bræt, knapper nederst */
-:root{color-scheme:light dark;--bg:light-dark(#ffd3e2,#1d1220);--ink:light-dark(#3a0d24,#ffe6f0);--card:light-dark(#fff,#2f1d33);--tray:light-dark(#1d5866,#143a44);--acc:#ff2f6d;--gold:#ffc21a}
+:root{--navh:76px;color-scheme:light dark;--bg:light-dark(#ffd3e2,#1d1220);--ink:light-dark(#3a0d24,#ffe6f0);--card:light-dark(#fff,#2f1d33);--tray:light-dark(#1d5866,#143a44);--acc:#ff2f6d;--gold:#ffc21a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -86,7 +86,7 @@ button{font:inherit;font-size:17px;min-height:44px;padding:0 18px;border:0;borde
 button.main{background:var(--acc);color:#fff;box-shadow:0 3px 0 #a3003a}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:active{transform:translateY(2px);box-shadow:none}
-.start{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(to bottom,transparent calc(min(100vw,620px)*1.475 - 120px),#3a1240 calc(min(100vw,620px)*1.475)),url(start.jpg) center top/min(100vw,620px) auto no-repeat,#3a1240;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}.start[hidden]{display:none}.stop{display:flex;justify-content:space-between;gap:8px}.schip{display:flex;align-items:center;gap:7px;min-height:0;padding:5px 12px 5px 5px;border-radius:30px;background:rgba(255,255,255,.88);color:#3a0d24;box-shadow:0 3px 10px rgba(0,0,0,.25);max-width:49%;text-align:left}.sav{flex:none;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}.sav.fam{background:#a970f0}.sav svg{width:26px;height:26px}.stx{display:flex;flex-direction:column;line-height:1.15;min-width:0}.stx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stx small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbot{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:linear-gradient(transparent,rgba(42,15,46,.75) 30%);margin:0 -10px -10px;padding:30px 10px max(12px,env(safe-area-inset-bottom))}.splay{align-self:center;min-width:200px;padding:10px 30px;border-radius:30px;background:linear-gradient(#ff5c8d,#ff2f6d);color:#fff;box-shadow:0 6px 0 #a3003a,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;line-height:1.1}.splay span{font-size:32px;font-weight:700}.splay small{font-size:14px;opacity:.9}.stiles{margin:0}.stiles .mt{background:rgba(255,255,255,.92);color:#3a0d24}.srow{display:flex;justify-content:center;align-items:center;gap:8px}.srow .iconbtn,.slang{background:rgba(255,255,255,.9);color:#3a0d24}.srow .iconbtn svg{width:22px;height:22px}.scoin{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.9);color:#3a0d24;font-weight:700;padding:8px 14px;border-radius:24px}.scoin .ci{width:20px;height:20px}.pav{width:76px;height:76px;margin:0 auto;border-radius:50%;color:#fff;font-weight:700;font-size:38px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pgrid div{background:light-dark(#fff3f7,#2a1a2e);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column}.pgrid b{font-size:20px}.pgrid small{font-size:12px;opacity:.75}.modal{position:fixed;inset:0;background:rgba(40,5,25,.55);display:none;place-items:center;padding:16px;z-index:5}
+.start{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 35%,#7a2a6e,#3a1240 70%);padding:max(10px,env(safe-area-inset-top)) 10px calc(var(--navh) + 10px + env(safe-area-inset-bottom))}.start[hidden],.page[hidden],.nav[hidden]{display:none}.stop{display:flex;justify-content:space-between;gap:8px;flex:none}.schip{display:flex;align-items:center;gap:7px;min-height:0;padding:5px 12px 5px 5px;border-radius:30px;background:rgba(255,255,255,.92);color:#3a0d24;box-shadow:0 3px 10px rgba(0,0,0,.25);max-width:49%;text-align:left}.sav{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}.sav.fam{background:#a970f0}.sav svg{width:26px;height:26px}.stx{display:flex;flex-direction:column;line-height:1.15;min-width:0}.stx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stx small{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex:none}.srow .iconbtn,.slang{background:rgba(255,255,255,.92);color:#3a0d24}.srow .iconbtn svg{width:22px;height:22px}.scoin{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);color:#3a0d24;font-weight:700;padding:8px 14px;border-radius:24px}.scoin .ci{width:20px;height:20px}.simg{position:relative;flex:1 1 auto;min-height:120px;display:flex;justify-content:center}.simg>img{width:100%;height:100%;object-fit:contain;border-radius:22px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}.knald,.map .tok{position:absolute;z-index:2;width:44px;height:44px;margin-left:-22px;pointer-events:none;transition:left 1.1s ease-in-out,top 1.1s ease-in-out}.knald img,.map .tok img{position:relative;display:block;width:44px;height:44px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:tokb 1.4s ease-in-out infinite}.knald .ke,.map .tok .ke{position:absolute;left:12px;top:15px;width:20px;height:8px;background:radial-gradient(circle at 4px 4px,#2a0f2e 2.4px,#fff 2.6px,#fff 3.8px,transparent 4px),radial-gradient(circle at 16px 4px,#2a0f2e 2.4px,#fff 2.6px,#fff 3.8px,transparent 4px);animation:tokb 1.4s ease-in-out infinite}.knald i,.map .tok i{position:absolute;left:10px;right:10px;bottom:-4px;height:7px;border-radius:50%;background:rgba(0,0,0,.2)}.knald.hop img,.knald.hop .ke,.map .tok.hop img,.map .tok.hop .ke{animation:tokh .6s ease-out}.sbot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}.splay{min-width:min(78vw,280px);padding:10px 30px;border-radius:30px;background:linear-gradient(#ff5c8d,#ff2f6d);color:#fff;box-shadow:0 6px 0 #a3003a,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;line-height:1.1}.splay span{font-size:32px;font-weight:700}.splay small{font-size:15px;opacity:.95}.smap{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 22px 6px 12px;border-radius:24px;background:rgba(255,255,255,.95);color:#3a0d24;font-size:18px;font-weight:700}.smi svg{width:28px;height:28px;display:block}.page{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}.phead{flex:none;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}.pback{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.pback svg{width:24px;height:24px}.phead h2{margin:0;text-align:center;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcoin{display:flex;align-items:center;gap:5px;font-weight:700;background:var(--card);padding:7px 12px;border-radius:22px;box-shadow:0 3px 0 rgba(0,0,0,.12)}.pcoin .ci{width:20px;height:20px}.pbody{flex:1 1 auto;overflow-y:auto;padding:4px 12px 16px;-webkit-overflow-scrolling:touch}.pcard{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}.pcard .splist{overflow:visible;max-height:none;min-height:0}.lvtop{display:flex;justify-content:center;margin:2px 0 8px}.pmap{max-height:none!important;overflow:visible!important;max-width:560px;margin:0 auto}.nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:4px;padding:6px 6px max(8px,env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(30,14,34,.96));box-shadow:0 -4px 16px rgba(0,0,0,.18);height:calc(var(--navh) + env(safe-area-inset-bottom));box-sizing:border-box}.nb{position:relative;flex:1 1 0;min-width:0;min-height:0;padding:4px 1px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;line-height:1.1;box-shadow:none;background:transparent}.nb .nbi svg{width:28px;height:28px;display:block}.nbl{max-width:100%;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;text-align:center}.nb.on{background:var(--acc);color:#fff}.nb.on .nbi{background:#fff;border-radius:50%;padding:2px}.nb .dot{position:absolute;top:2px;right:6px;width:12px;height:12px;border-radius:50%;background:#ff2f6d;border:2px solid #fff}.map .nd button.lk{font-size:11px}.map .nd button svg.lki{position:static;width:22px;height:22px;margin-bottom:1px}.map .nd button.lk small{color:inherit;font-size:12px;font-weight:700}.map .nd button small s{text-decoration:none;opacity:.28}.map .wh small{position:relative;font-size:12px;font-weight:600;margin-left:8px;opacity:.95}.pav{width:76px;height:76px;margin:0 auto;border-radius:50%;color:#fff;font-weight:700;font-size:38px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pgrid div{background:light-dark(#fff3f7,#2a1a2e);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column}.pgrid b{font-size:20px}.pgrid small{font-size:12px;opacity:.75}.modal{position:fixed;inset:0;background:rgba(40,5,25,.55);display:none;place-items:center;padding:16px;z-index:5}
 .modal.open{display:grid}
 .card{background:var(--card);border-radius:26px;padding:22px 18px;width:min(380px,100%);text-align:center;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-size:32px;line-height:1.05}
@@ -204,6 +204,8 @@ button:active{transform:translateY(2px);box-shadow:none}
 <body>
 <div id="wbg" aria-hidden="true"></div>
 <div id="start" class="start" hidden></div>
+<div id="page" class="page" hidden><header class="phead"><button class="pback" aria-label="Tilbage til forsiden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="ptitle"></h2><span class="pcoin" id="pcoin"></span></header><div class="pbody" id="pbody"></div></div>
+<nav id="nav" class="nav" hidden aria-label="Menu"></nav>
 <div class="app">
   <div class="top">
     <div class="pill"><small id="lvl">Bane</small><b id="lv">1</b></div>
@@ -1389,11 +1391,11 @@ function dailyCfg(d,adv){
 }
 function dailyUI(){
   if(busy)return;
-  if(save.max<16){open(`${mimiBig('calm')}<h2>Dagens udfordring</h2><p>Åbner ved bane 16.</p><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);return}
+  if(save.max<16){pOpen('daily',`${mimiBig('calm')}<h2>Dagens udfordring</h2><p>Åbner ved bane 16.</p><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);return}
   dailyNow();dailyConsole();const d=dailyNow(),c=dailyCfg(d.d,dailyAdv(d)),left=3-d.n,wi=worldIdx(c.baseN),bk=dailyBoost(d.d);
   const obs=[];if(c.box.flat().some(Boolean))obs.push(`<span><img alt="" src="${boxIcon()}">Kasser</span>`);if(c.lock.flat().some(Boolean))obs.push(`<span><img alt="" src="${lockIcon()}">Lakridslås</span>`);
   const st=d.won?'<p><b>Klaret i dag!</b></p>':left<=0?'<p>Ingen forsøg tilbage i dag. Kom igen i morgen.</p>':'';
-  open(`<div class="pre" style="display:flex;flex-direction:column;gap:8px">${mimiBig(d.won?'cheer':'calm')}<div class="wstrip" style="background:${WORLDS[wi][1]}">${worldArt(wi)}<span>Dagens udfordring</span></div>
+  pOpen('daily',`<div class="pre" style="display:flex;flex-direction:column;gap:8px">${mimiBig(d.won?'cheer':'calm')}<div class="wstrip" style="background:${WORLDS[wi][1]}">${worldArt(wi)}<span>Dagens udfordring</span></div>
   <p>Mål</p>${goalHtml(c)}${obs.length?`<div class="goalrow" style="font-size:14px">${obs.join('')}</div>`:''}
   <p><b style="font-size:24px">${c.moves}</b> træk</p><p>Forsøg tilbage: ${Math.max(0,left)} af 3</p><p>Bedste point i dag: ${fmt(d.best)}</p>
   <p style="font-size:14px">${d.rw?'Belønning hentet i dag':`Belønning: 100 mønter + 1 ${BOOST[bk].n}`}</p>${st}
@@ -1536,7 +1538,7 @@ async function famAction(a,b){
 
 /* ---------- sprog: dansk / tysk ---------- */
 const DE_EX={'Ny på brættet':'Neu auf dem Spielfeld','Ny version klar':'Neue Version bereit','Der er kommet en ny version af Sukkerstorm. Dine stjerner, mønter og boostere bliver gemt.':'Es gibt eine neue Version von Sukkerstorm. Deine Sterne, Münzen und Booster bleiben gespeichert.','Opdatér nu':'Jetzt aktualisieren','Senere':'Später','Forstået':'Verstanden','Vis pointgrænser for stjerner':'Punktegrenzen für Sterne zeigen','inkl. bonus':'inkl. Bonus','3 stjerner sikret':'3 Sterne sicher','Point til 3 stjerner nået':'Punkte für 3 Sterne erreicht','klar målet':'Ziel schaffen','Klar målet':'Ziel schaffen','Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
-'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','Raket':'Rakete','Raket!':'Rakete!','Tryk på en række':'Reihe antippen','Lykkehjul':'Glücksrad','Spil':'Spielen','Spiller':'Spieler','Opret eller deltag':'Gründen oder beitreten','Henter…':'Lädt…','Forside':'Startseite','Nået til bane':'Erreichtes Level','Stjerner':'Sterne','Baner med 3 stjerner':'Level mit 3 Sternen','Vundne spil':'Gewonnene Spiele','Mønter':'Münzen','Trin i sæsonpasset':'Stufe im Saisonpass','Dit navn kommer fra familie-gruppen. Opret eller deltag i en familie for at vælge et navn.':'Dein Name kommt aus der Familiengruppe. Gründe eine Familie oder tritt einer bei, um einen Namen zu wählen.','Sæsonpas':'Saisonpass','Hent':'Holen','Alle trin klaret':'Alle Stufen geschafft','Raket, Hammer og Regnbue':'Rakete, Hammer und Regenbogen','Du får 1 billet for hver stjerne, når du klarer en bane, og 5 for dagens udfordring. Hver anden uge starter en ny sæson forfra.':'Du bekommst 1 Ticket pro Stern, wenn du ein Level schaffst, und 5 für die Tages-Challenge. Alle zwei Wochen beginnt eine neue Saison.','Slikskat':'Bonbonschatz','Slikskatten':'Der Bonbonschatz','Missioner':'Missionen','Udfordring':'Challenge','Butik':'Shop','Gratis':'Gratis','fra bane 16':'ab Level 16','Drej gratis':'Gratis drehen','Tryk for at dreje hjulet':'Tippe, um das Rad zu drehen','Næste gratis drej i morgen':'Nächste Gratis-Drehung morgen','Tilbage':'Zurück','Dig':'Du','50 mønter':'50 Münzen','Jackpot':'Jackpot','Klar baner for at fylde skatten.':'Schaffe Level, um den Schatz zu füllen.','Skatten er klar til at blive tømt.':'Der Schatz kann geleert werden.','Du har tømt skatten i dag. Den kan tømmes igen i morgen.':'Du hast den Schatz heute geleert. Morgen geht es wieder.','+1 drej på lykkehjulet':'+1 Drehung am Glücksrad','Du vandt:':'Gewonnen:','Jackpot! Regnbue, Raket, Hammer og 100 mønter':'Jackpot! Regenbogen, Rakete, Hammer und 100 Münzen','Gratis drej hver dag. Ekstra drej får du for 3 stjerner på en ny bane og for dagens udfordring.':'Jeden Tag eine Gratis-Drehung. Extra-Drehungen gibt es für 3 Sterne in einem neuen Level und für die Tages-Challenge.','Tryk på en kolonne':'Spalte antippen','Vælg et andet slik':'Anderes Bonbon','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
+'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','Raket':'Rakete','Raket!':'Rakete!','Tryk på en række':'Reihe antippen','Lykkehjul':'Glücksrad','Tilbage til forsiden':'Zurück zur Startseite','Menu':'Menü','Spil':'Spielen','Spiller':'Spieler','Opret eller deltag':'Gründen oder beitreten','Henter…':'Lädt…','Forside':'Startseite','Nået til bane':'Erreichtes Level','Stjerner':'Sterne','Baner med 3 stjerner':'Level mit 3 Sternen','Vundne spil':'Gewonnene Spiele','Mønter':'Münzen','Trin i sæsonpasset':'Stufe im Saisonpass','Dit navn kommer fra familie-gruppen. Opret eller deltag i en familie for at vælge et navn.':'Dein Name kommt aus der Familiengruppe. Gründe eine Familie oder tritt einer bei, um einen Namen zu wählen.','Sæsonpas':'Saisonpass','Hent':'Holen','Alle trin klaret':'Alle Stufen geschafft','Raket, Hammer og Regnbue':'Rakete, Hammer und Regenbogen','Du får 1 billet for hver stjerne, når du klarer en bane, og 5 for dagens udfordring. Hver anden uge starter en ny sæson forfra.':'Du bekommst 1 Ticket pro Stern, wenn du ein Level schaffst, und 5 für die Tages-Challenge. Alle zwei Wochen beginnt eine neue Saison.','Slikskat':'Bonbonschatz','Slikskatten':'Der Bonbonschatz','Missioner':'Missionen','Udfordring':'Challenge','Butik':'Shop','Gratis':'Gratis','fra bane 16':'ab Level 16','Drej gratis':'Gratis drehen','Tryk for at dreje hjulet':'Tippe, um das Rad zu drehen','Næste gratis drej i morgen':'Nächste Gratis-Drehung morgen','Tilbage':'Zurück','Dig':'Du','50 mønter':'50 Münzen','Jackpot':'Jackpot','Klar baner for at fylde skatten.':'Schaffe Level, um den Schatz zu füllen.','Skatten er klar til at blive tømt.':'Der Schatz kann geleert werden.','Du har tømt skatten i dag. Den kan tømmes igen i morgen.':'Du hast den Schatz heute geleert. Morgen geht es wieder.','+1 drej på lykkehjulet':'+1 Drehung am Glücksrad','Du vandt:':'Gewonnen:','Jackpot! Regnbue, Raket, Hammer og 100 mønter':'Jackpot! Regenbogen, Rakete, Hammer und 100 Münzen','Gratis drej hver dag. Ekstra drej får du for 3 stjerner på en ny bane og for dagens udfordring.':'Jeden Tag eine Gratis-Drehung. Extra-Drehungen gibt es für 3 Sterne in einem neuen Level und für die Tages-Challenge.','Tryk på en kolonne':'Spalte antippen','Vælg et andet slik':'Anderes Bonbon','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
 'Du fik:':'Du hast bekommen:','Du har':'Du hast','Hentet!':'Geladen!','Dagens gave':'Geschenk des Tages','Ikke flere træk':'Keine Züge mehr','Prøv igen':'Nochmal','Spil igen':'Nochmal spielen','Næste bane':'Nächstes Level',
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
 'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
@@ -1603,7 +1605,7 @@ const DE_PH=[
 ['Mister telefonen familien, kan du joine igen med koden. Så kommer du på listen igen, og den, der oprettede familien, kan fjerne den gamle række.','Verliert das Handy die Familie, kannst du mit dem Code erneut beitreten. Dann stehst du wieder auf der Liste, und wer die Familie gegründet hat, kann die alte Zeile entfernen.'],
 ['Vil du forlade familien? Din række slettes fra ranglisten. Dine baner, stjerner og mønter på telefonen bliver ikke rørt.','Möchtest du die Familie verlassen? Deine Zeile wird aus der Rangliste gelöscht. Deine Level, Sterne und Münzen auf dem Handy bleiben unberührt.'],['Du mister ikke noget ved at springe en dag over.','Du verlierst nichts, wenn du einen Tag auslässt.']];
 const deW=w=>DE_EX[w]||w;
-const DE_RX=[[/^Bane (\d+) · ★ ([\d.]+)$/g,'Level $1 · ★ $2'],[/^(\d+) spillere · 👑 (.+)$/g,'$1 Spieler · 👑 $2'],[/^(\d+) spillere$/g,'$1 Spieler'],[/^Med i familien som (.+)\.$/g,'In der Familie als $1.'],[/^Ny sæson om (\d+) d (\d+) t$/g,'Neue Saison in $1 T $2 Std'],[/^Ny sæson om (\d+) t$/g,'Neue Saison in $1 Std'],[/^trin (\d+)$/g,'Stufe $1'],[/^(\d+) mønter$/g,'$1 Münzen'],[/^(\d+) × drej$/g,'$1 × Drehung'],[/^\+1 billet til sæsonpasset$/g,'+1 Ticket für den Saisonpass'],[/^\+(\d) billetter til sæsonpasset$/g,'+$1 Tickets für den Saisonpass'],[/^Drej \((\d+) drej tilbage\)$/g,'Drehen ($1 übrig)'],[/^(\d+) drej$/g,'$1 Drehungen'],[/^Tøm skatten \(\+([\d.]+)\)$/g,'Schatz leeren (+$1)'],[/^\+([\d.]+) mønter!$/g,'+$1 Münzen!'],[/^Hver klaret bane lægger mønter i skatten – flere stjerner giver mere\. Den kan tømmes én gang om dagen og rummer højst (\d+)\.$/g,'Jedes geschaffte Level legt Münzen in den Schatz – mehr Sterne geben mehr. Er kann einmal am Tag geleert werden und fasst höchstens $1.'],[/^Mangler ([\d.]+) point til (\d)\. stjerne$/g,'Noch $1 Punkte bis Stern $2'],[/^([\d.]+) point$/g,'$1 Punkte'],[/^for (\d+) dage siden$/g,'vor $1 Tagen'],[/^Ugen \+([\d.]+)$/g,'Woche +$1'],[/^(\d+) spillere · ★ ([\d.]+) i alt$/g,'$1 Spieler · ★ $2 insgesamt'],[/^Fjern (.+) fra familien\?$/g,'$1 aus der Familie entfernen?'],[/^Fjern (.+)$/g,'$1 entfernen'],[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
+const DE_RX=[[/^Fortsæt bane (\d+)$/g,'Level $1 fortsetzen'],[/^Bane (\d+)–(\d+)$/g,'Level $1–$2'],[/^Bane (\d+) · ★ ([\d.]+)$/g,'Level $1 · ★ $2'],[/^(\d+) spillere · 👑 (.+)$/g,'$1 Spieler · 👑 $2'],[/^(\d+) spillere$/g,'$1 Spieler'],[/^Med i familien som (.+)\.$/g,'In der Familie als $1.'],[/^Ny sæson om (\d+) d (\d+) t$/g,'Neue Saison in $1 T $2 Std'],[/^Ny sæson om (\d+) t$/g,'Neue Saison in $1 Std'],[/^trin (\d+)$/g,'Stufe $1'],[/^(\d+) mønter$/g,'$1 Münzen'],[/^(\d+) × drej$/g,'$1 × Drehung'],[/^\+1 billet til sæsonpasset$/g,'+1 Ticket für den Saisonpass'],[/^\+(\d) billetter til sæsonpasset$/g,'+$1 Tickets für den Saisonpass'],[/^Drej \((\d+) drej tilbage\)$/g,'Drehen ($1 übrig)'],[/^(\d+) drej$/g,'$1 Drehungen'],[/^Tøm skatten \(\+([\d.]+)\)$/g,'Schatz leeren (+$1)'],[/^\+([\d.]+) mønter!$/g,'+$1 Münzen!'],[/^Hver klaret bane lægger mønter i skatten – flere stjerner giver mere\. Den kan tømmes én gang om dagen og rummer højst (\d+)\.$/g,'Jedes geschaffte Level legt Münzen in den Schatz – mehr Sterne geben mehr. Er kann einmal am Tag geleert werden und fasst höchstens $1.'],[/^Mangler ([\d.]+) point til (\d)\. stjerne$/g,'Noch $1 Punkte bis Stern $2'],[/^([\d.]+) point$/g,'$1 Punkte'],[/^for (\d+) dage siden$/g,'vor $1 Tagen'],[/^Ugen \+([\d.]+)$/g,'Woche +$1'],[/^(\d+) spillere · ★ ([\d.]+) i alt$/g,'$1 Spieler · ★ $2 insgesamt'],[/^Fjern (.+) fra familien\?$/g,'$1 aus der Familie entfernen?'],[/^Fjern (.+)$/g,'$1 entfernen'],[/^Startbonus: (stribet slik|indpakket slik|regnbuekugle)$/g,(m,a)=>'Startbonus: '+({'stribet slik':'gestreiftes Bonbon','indpakket slik':'verpacktes Bonbon','regnbuekugle':'Regenbogenkugel'})[a]],
 [/^Forsøg tilbage: (\d+) af 3$/g,'Versuche übrig: $1 von 3'],[/^Bedste point i dag: ([\d.]+)$/g,'Beste Punkte heute: $1'],[/^Belønning: 100 mønter \+ 1 (.+)$/g,(m,a)=>'Belohnung: 100 Münzen + 1 '+deW(a)],
 [/^har (\d+)$/g,'hast $1'],[/^Sejrsstreak (\d)$/g,'Siegesserie $1'],[/^\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)$/g,(m,a)=>'+1 '+deW(a)],[/heraf Sukkerstorm-bonus ([\d.]+)/g,'davon Zuckersturm-Bonus $1'],[/Dagens missioner ●/g,'Tägliche Missionen ●'],[/^Bane (\d+)$/g,'Level $1'],[/Fjern (\d+) slik/g,'Entferne $1 Bonbons'],[/Fjern (\d+) gelé/g,'Entferne $1 Gelee'],[/Lav (\d+) specialslik/g,'Mache $1 Spezialbonbons'],[/Klar (\d+) baner/g,'Schaffe $1 Level'],[/Knus (\d+) kasser/g,'Knacke $1 Kisten'],[/Lav en kæde på (\d+)/g,'Mache eine Kette von $1'],[/^Dag (\d+)$/g,'Tag $1'],[/Dag (\d+) af 7\./g,'Tag $1 von 7.'],[/\+1 (Hammer|Bland|Striber|\+3 træk|Regnbue)/g,(m,a)=>'+1 '+deW(a)],[/Du manglede ([\d.]+) point\./g,'Dir fehlten $1 Punkte.'],[/Du manglede (\d+) gelé\./g,'Dir fehlten $1 Gelee.'],[/Bane (\d+) klaret!/g,'Level $1 geschafft!'],[/Genstart bane (\d+)/g,'Level $1 neu starten'],[/([\d.]+) point/g,'$1 Punkte'],
 [/Du er tilbage på bane (\d+) med ([\d.]+) mønter\./g,'Du bist zurück auf Level $1 mit $2 Münzen.'],[/Skattekiste! Du fik en ekstra (.+)\./g,(m,a)=>'Schatzkiste! Extra-Booster: '+deW(a)+'.'],
@@ -1683,7 +1685,7 @@ function wheelIco(k){return k==='coins'?'<i class="ci"></i>':k==='jack'?STAR:ico
 function wheelUI(res){
   const seg=WHEEL.map((s,i)=>`<span class="wseg" style="transform:rotate(${i*45+22.5}deg)"><span class="wico${s.k==='jack'?' jack':''}" style="transform:rotate(${-(i*45+22.5)}deg)">${wheelIco(s.k)}</span></span>`).join('');
   const btn=wheelFree()?'Drej gratis':save.ev.wt>0?`Drej (${save.ev.wt} ${save.ev.wt===1?'drej':'drej'} tilbage)`:'';
-  open(`<h2>Lykkehjul</h2><div class="wwrap"><div class="wptr"></div><div class="wheel" id="wheel" style="transform:rotate(${wheelRot}deg)">${seg}</div><div class="whub"></div></div>
+  pOpen('wheel',`<h2>Lykkehjul</h2><div class="wwrap"><div class="wptr"></div><div class="wheel" id="wheel" style="transform:rotate(${wheelRot}deg)">${seg}</div><div class="whub"></div></div>
   <p class="wres" id="wres">${res||(wheelReady()?'Tryk for at dreje hjulet':'Næste gratis drej i morgen')}</p>
   <div class="btns">${btn?`<button class="main" data-a="spin" id="spinb">${btn}</button>`:''}<button data-a="levels">Tilbage</button></div>
   <p class="note" style="text-align:center">Gratis drej hver dag. Ekstra drej får du for 3 stjerner på en ny bane og for dagens udfordring.</p>`);
@@ -1706,7 +1708,7 @@ function wheelGo(){
 }
 function potUI(msg){
   const p=save.ev.pc,pct=Math.round(p/POTMAX*100);
-  open(`<h2>Slikskatten</h2><div class="potw"><div class="potj"><div class="potf" style="height:${pct}%"></div><span>${fmt(p)} <i class="ci"></i></span></div></div>
+  pOpen('pot',`<h2>Slikskatten</h2><div class="potw"><div class="potj"><div class="potf" style="height:${pct}%"></div><span>${fmt(p)} <i class="ci"></i></span></div></div>
   <p class="wres">${msg||(save.ev.pd===today()?'Du har tømt skatten i dag. Den kan tømmes igen i morgen.':p<10?'Klar baner for at fylde skatten.':'Skatten er klar til at blive tømt.')}</p>
   <div class="btns">${potReady()?`<button class="main" data-a="potget">Tøm skatten (+${fmt(p)})</button>`:''}<button data-a="levels">Tilbage</button></div>
   <p class="note" style="text-align:center">Hver klaret bane lægger mønter i skatten – flere stjerner giver mere. Den kan tømmes én gang om dagen og rummer højst ${POTMAX}.</p>`);
@@ -1733,7 +1735,7 @@ function spGive(r){if(r.c)save.coins+=r.c;if(r.b)save.inv[r.b]+=r.n||1;if(r.w)sa
 function spUI(){
   const s=spNow(),tier=spTier(),inT=s.p-tier*SP_STEP,full=tier>=SP_REW.length;
   const rows=SP_REW.map((r,i)=>{const got=i<s.c,can=i<tier&&!got;return`<div class="spt${got?' got':''}${can?' can':''}${i===tier&&!full?' next':''}"><span class="spn">${i+1}</span><div class="spw">${spRewHtml(r)}</div>${got?'<span class="spok">✓</span>':can?`<button class="main" data-a="spget">Hent</button>`:'<span class="splk">🔒</span>'}</div>`}).join('');
-  open(`<h2>Sæsonpas</h2><p class="sptime">Ny sæson om ${seasonLeft()}</p>
+  pOpen('pass',`<h2>Sæsonpas</h2><p class="sptime">Ny sæson om ${seasonLeft()}</p>
   <div class="spbar"><span class="spcur">${full?'★':tier+1}</span><div class="spprog"><i style="width:${full?100:Math.round(inT/SP_STEP*100)}%"></i><b>${full?'Alle trin klaret':`${inT} / ${SP_STEP}`}</b></div></div>
   <div class="splist" id="splist">${rows}</div>
   <p class="note" style="text-align:center">Du får 1 billet for hver stjerne, når du klarer en bane, og 5 for dagens udfordring. Hver anden uge starter en ny sæson forfra.</p>
@@ -1741,21 +1743,57 @@ function spUI(){
   const l=$('splist'),n=l&&l.querySelector('.can,.next');if(l&&n)l.scrollTop=Math.max(0,n.offsetTop-l.offsetTop-60);
 }
 function spGet(){const s=spNow();if(!spReady())return;const r=SP_REW[s.c];spGive(r);s.c++;persist();coinsUI();renderBoost();sfx('coin');vib(20);spUI()}
-/* Startskærm */
-let startUp=false;
+/* Forside, sider og bundrække */
+let startUp=false,curPage=null,fromLevels=false,levelsScroll=null,knT=0;
+const MAPICO='<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#ffe27a" stroke="#3a0d24" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#3a0d24" stroke-width="1.2"/><circle cx="12" cy="10" r="2.2" fill="#ff2f6d"/></svg>';
+const NAVI={missions:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M8 9l2 2 4-4M8 15h8" stroke="#2fbf71" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',daily:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M3 10h18" stroke="#ff2f6d" stroke-width="3"/><path d="M8 3v4M16 3v4" stroke="#3a0d24" stroke-width="2" stroke-linecap="round"/><path d="M12 12.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#ffc21a"/></svg>',shop:'<svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5z" fill="#ff5c8d" stroke="#3a0d24" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 9V7a4 4 0 0 1 8 0v2" fill="none" stroke="#3a0d24" stroke-width="1.6"/></svg>'};
+const PAGES={levels:{t:'Baner',f:()=>levelsPage()},wheel:{t:'Lykkehjul',f:()=>wheelUI()},pass:{t:'Sæsonpas',f:()=>spUI()},pot:{t:'Slikskat',f:()=>potUI()},missions:{t:'Missioner',f:()=>missionsUI()},daily:{t:'Udfordring',f:()=>dailyUI()},shop:{t:'Butik',f:()=>shop()}};
+const NAV=['wheel','pass','pot','missions','daily','shop'];
+function navHtml(){
+  const it={wheel:[ico('wheel'),'Lykkehjul',wheelReady()],pass:[ico('pass'),'Sæsonpas',spReady()],pot:[ico('pot'),'Slikskat',potReady()],missions:[NAVI.missions,'Missioner',misReady()],daily:[NAVI.daily,'Udfordring',save.max>=16&&!dailyNow().won],shop:[NAVI.shop,'Butik',false]};
+  return NAV.map(k=>`<button class="nb${curPage===k?' on':''}" data-nav="${k}"${curPage===k?' aria-current="page"':''}>${it[k][2]?'<i class="dot"></i>':''}<span class="nbi">${it[k][0]}</span><span class="nbl">${it[k][1]}</span></button>`).join('');
+}
+function navShow(on){const n=$('nav');if(!n)return;if(on){n.innerHTML=navHtml();n.hidden=false}else n.hidden=true}
 function startHtml(){
   const f=save.fam,nm=f&&f.name?f.name:'Spiller',ps=f&&famData&&famData.players||[];
   const lead=ps.slice().sort((a,b)=>b.level-a.level||b.stars-a.stars)[0];
-  const tile=(a,ic,lab,dot,sub)=>`<button class="mt" data-a="${a}">${dot?'<i class="dot"></i>':''}<span class="mti">${ic}</span><span>${lab}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  const mid=!ended&&cfg&&!isDaily&&moves<cfg.moves;
   return`<div class="stop"><button class="schip" data-a="prof"><span class="sav" style="background:${famCol(nm)}">${esc([...nm][0]||'?').toUpperCase()}</span><span class="stx"><b>${esc(nm)}</b><small>Bane ${save.max} · ★ ${fmt(totalStars())}</small></span></button>
   <button class="schip" data-a="fam"><span class="sav fam"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5" fill="#fff"/><circle cx="16" cy="9" r="3" fill="#ffe27a"/><path d="M2 20c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5z" fill="#fff"/><path d="M11.5 20c.3-3.6 2.2-5.6 4.5-5.6s4.5 2 4.5 5.6z" fill="#ffe27a"/></svg></span><span class="stx"><b>Familie</b><small>${!f?'Opret eller deltag':ps.length?`${ps.length} spillere${lead?' · 👑 '+esc(String(lead.name).slice(0,8)):''}`:'Henter…'}</small></span></button></div>
-  <div class="sbot"><button class="splay" data-a="play"><span>Spil</span><small>Bane ${save.max}</small></button>
-  <div class="mtiles stiles">${tile('wheel',ico('wheel'),'Lykkehjul',wheelReady(),wheelFree()?'Gratis':save.ev.wt?save.ev.wt+' drej':'')}${tile('pass',ico('pass'),'Sæsonpas',spReady(),`trin ${Math.min(SP_REW.length,spTier()+1)}`)}${tile('pot',ico('pot'),'Slikskat',potReady(),fmt(save.ev.pc))}${tile('missions','<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M8 9l2 2 4-4M8 15h8" stroke="#2fbf71" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>','Missioner',misReady())}${tile('daily','<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M3 10h18" stroke="#ff2f6d" stroke-width="3"/><path d="M8 3v4M16 3v4" stroke="#3a0d24" stroke-width="2" stroke-linecap="round"/><path d="M12 12.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#ffc21a"/></svg>','Udfordring',save.max>=16&&!dailyNow().won,save.max<16?'fra bane 16':dailyNow().won?'✓':'')}${tile('shop','<svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5z" fill="#ff5c8d" stroke="#3a0d24" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 9V7a4 4 0 0 1 8 0v2" fill="none" stroke="#3a0d24" stroke-width="1.6"/></svg>','Butik',false)}</div>
-  <div class="srow"><button class="iconbtn" data-a="settings" aria-label="Indstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="slang" data-a="slang">${lang==='de'?'DA':'DE'}</button><span class="scoin"><i class="ci"></i>${fmt(save.coins)}</span></div></div>`;
+  <div class="srow"><button class="iconbtn" data-a="settings" aria-label="Indstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="slang" data-a="slang">${lang==='de'?'DA':'DE'}</button><span class="scoin"><i class="ci"></i>${fmt(save.coins)}</span></div>
+  <div class="simg" id="simg"><img alt="Sukkerstorm" src="start.jpg"><div class="knald" id="knald" aria-hidden="true"><img alt="" src="${icon(0)}"><b class="ke"></b><i></i></div></div>
+  <div class="sbot"><button class="splay" data-a="play"><span>Spil</span><small>${mid?`Fortsæt bane ${L}`:`Bane ${save.max}`}</small></button>
+  <button class="smap" data-a="levels"><span class="smi">${MAPICO}</span><span>Baner</span></button></div>`;
 }
-function showStart(){const s=$('start');if(!s)return;s.innerHTML=startHtml();s.hidden=false;startUp=true;if(save.fam&&!famData)mapFam()}
-function hideStart(){const s=$('start');if(s)s.hidden=true;startUp=false}
-function refreshStart(){if(startUp)$('start').innerHTML=startHtml()}
+function knaldGo(){
+  clearTimeout(knT);const a=$('simg'),k=$('knald');if(!a||!k||!startUp)return;
+  const im=a.querySelector('img'),W=a.clientWidth,H=a.clientHeight;if(!W||!H){knT=setTimeout(knaldGo,500);return}
+  const nw=im&&im.naturalWidth||720,nh=im&&im.naturalHeight||1062,r=Math.min(W/nw,H/nh),iw=nw*r,ih=nh*r,ox=(W-iw)/2,oy=(H-ih)/2;
+  const x=ox+iw*(.12+Math.random()*.76),y=oy+ih*(.52+Math.random()*.4);
+  k.style.left=Math.max(24,Math.min(W-24,x))+'px';k.style.top=Math.max(0,Math.min(H-48,y-44))+'px';
+  k.classList.remove('hop');void k.offsetWidth;k.classList.add('hop');
+  knT=setTimeout(knaldGo,1800+Math.random()*1400);
+}
+function showStart(){const s=$('start');if(!s)return;curPage=null;$('page').hidden=true;s.innerHTML=startHtml();s.hidden=false;startUp=true;navShow(true);if(save.fam&&!famData)mapFam();setTimeout(knaldGo,300)}
+function hideStart(){const s=$('start');if(s)s.hidden=true;startUp=false;clearTimeout(knT)}
+function refreshStart(){if(startUp){$('start').innerHTML=startHtml();navShow(true);setTimeout(knaldGo,200)}else if(curPage)navShow(true)}
+function goHome(){if(modal.classList.contains('open'))modal.classList.remove('open');showStart()}
+function leavePages(){if(curPage==='levels'){const b=$('pbody');levelsScroll=b?b.scrollTop:null}curPage=null;$('page').hidden=true;hideStart();navShow(false)}
+function goPage(k,keep){
+  const P=PAGES[k];if(!P)return;if(modal.classList.contains('open'))modal.classList.remove('open');
+  hideStart();const pg=$('page');curPage=k;pg.dataset.p=k;$('ptitle').textContent=P.t;$('pcoin').innerHTML=`<i class="ci"></i>${fmt(save.coins)}`;pg.hidden=false;
+  navShow(true);const b=$('pbody');if(!keep)b.scrollTop=0;P.f();
+}
+/* Indhold til en side: titel og luk-knapper fjernes, siden har sin egen overskrift og tilbageknap */
+function pOpen(k,html,big){
+  if(curPage!==k){open(html,big);return}
+  html=html.replace(/<h2>[\s\S]*?<\/h2>/,'').replace(/<button[^>]*data-a="(?:close|levels)"[^>]*>[^<]*<\/button>/g,'');
+  const b=$('pbody'),st=b.scrollTop;b.innerHTML=`<div class="pcard">${html}</div>`;b.scrollTop=st;$('pcoin').innerHTML=`<i class="ci"></i>${fmt(save.coins)}`;navShow(true);
+}
+function playNow(){
+  fromLevels=false;const mid=!ended&&cfg&&!isDaily&&moves<cfg.moves&&!busy;
+  leavePages();if(!mid)start(save.max);
+}
 function profileUI(){
   const f=save.fam,nm=f&&f.name?f.name:'Spiller',three=Object.values(save.stars).filter(v=>v>=3).length;
   open(`<div class="pav" style="background:${famCol(nm)}">${esc([...nm][0]||'?').toUpperCase()}</div><h2>${esc(nm)}</h2>
@@ -1764,58 +1802,58 @@ function profileUI(){
   <div class="btns"><button data-a="fam">Familie</button><button class="main" data-a="close">Luk</button></div>`);
 }
 $('start').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;sfx&&0;
-  if(a==='play'){hideStart();if(save.max>3)levels();return}
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='play'){playNow();return}
+  if(a==='levels'){goPage('levels');return}
   if(a==='prof'){profileUI();return}
   if(a==='fam'){famData=null;famUI();famLoad();return}
-  if(a==='wheel')wheelUI();else if(a==='pass')spUI();else if(a==='pot')potUI();else if(a==='missions')missionsUI();else if(a==='daily')dailyUI();else if(a==='shop')shop();else if(a==='settings')settings();
+  if(a==='settings')settings();
   else if(a==='slang'){setLang(lang==='de'?'da':'de');refreshStart()}
 });
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)goPage(b.dataset.nav)});
+$('page').addEventListener('click',e=>{if(e.target.closest('.pback'))goHome()});
+$('pbody').addEventListener('click',e=>cardClick(e));
 let mapAll=false,mapFamBusy=false;
 const famCol=s=>['#ff5c8d','#3fa7ff','#2fbf71','#ffa21a','#a970f0','#ef5350','#00a3a3','#c2185b'][[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
 function mapFam(){
   if(!save.fam||!FAM_URL||famData||mapFamBusy)return;mapFamBusy=true;
-  famApi('/api/family/leaderboard',{code:save.fam.code}).then(d=>{famData=d;if($('map'))levels(true);refreshStart()}).catch(()=>{}).finally(()=>{mapFamBusy=false});
+  famApi('/api/family/leaderboard',{code:save.fam.code}).then(d=>{famData=d;if(curPage==='levels'){const b=$('pbody');levelsScroll=b.scrollTop;const f=fromLevels;fromLevels=true;levelsPage();fromLevels=f}refreshStart()}).catch(()=>{}).finally(()=>{mapFamBusy=false});
 }
-function levels(keep){
-  if(busy)return;
+function levels(){if(busy&&!ended)return;goPage('levels',true)}
+function levelsPage(){
   const ps=save.fam&&famData&&famData.players||[],me=save.fam&&save.fam.pid,famTop=ps.reduce((a,p)=>Math.max(a,Math.min(+p.level||0,save.max+60)),0);
   const wk=ps.reduce((a,p)=>p.week>0&&(!a||p.week>a.week)?p:a,null);
   const byLv={};ps.forEach(p=>{const l=Math.max(1,Math.floor(+p.level)||1);(byLv[l]=byLv[l]||[]).push(p)});
-  const top=Math.max(save.max,L,famTop)+8,from=mapAll?1:Math.max(1,Math.floor((save.max-120)/15)*15+1),X=[50,72,82,72,50,28,18,28];
+  const top=Math.max(Math.ceil(save.max/15)*15,save.max+5,famTop),X=[50,72,82,72,50,28,18,28];
   let h='',y=6,pts=[];
-  if(from>1)h+=`<div class="btns" style="margin:6px 0"><button data-a="mapall">Vis tidligere baner</button></div>`,y+=56;
-  for(let i=from;i<=top;i++){
-    if((i-1)%15===0){const w=world(i);h+=`<div class="wh" style="background:${w[1]}">${worldArt(worldIdx(i))}<span>${w[0]}</span></div>`;y+=52}
-    const x=X[(i-1)%8],st=save.stars[i]||0,open=i<=save.max;
-    const fm=(byLv[i]||[]).slice(0,3).map((p,j)=>`<span class="fam${p.id===me?' me':''}" style="left:calc(${x}% ${x>50?'-':'+'} ${34+j*26}px);background:${famCol(p.name)}" title="${esc(p.name)}">${wk&&wk.id===p.id?`<i class="fcr">${CROWN}</i>`:''}${esc([...String(p.name)][0]||'?').toUpperCase()}<em>${p.id===me?'Dig':esc(String(p.name).slice(0,8))}</em></span>`).join('');
-    h+=`<div class="nd"><button style="left:${x}%" ${open?`data-pre="${i}"`:'disabled'} class="${i===L&&!isDaily?'cur':''}${open&&st===3?' gold':''}" aria-label="Bane ${i}" id="${i===(isDaily?save.max:L)?'mapcur':''}">${open&&st===3?`<i class="ncr">${CROWN}</i>`:''}${i}<small>${open&&st?'★'.repeat(st):''}</small></button>${fm}</div>`;
+  for(let i=1;i<=top;i++){
+    if((i-1)%15===0){const w=world(i);h+=`<div class="wh" style="background:${w[1]}">${worldArt(worldIdx(i))}<span>${w[0]}</span><small>Bane ${i}–${i+14}</small></div>`;y+=58}
+    const x=X[(i-1)%8],st=save.stars[i]||0,open=i<=save.max,cur=i===save.max;
+    const fm=(byLv[i]||[]).slice(0,3).map((p,j)=>`<span class="fam${p.id===me?' me':''}" style="left:calc(${x}% ${x>50?'-':'+'} ${36+j*28}px);background:${famCol(p.name)}" title="${esc(p.name)}">${wk&&wk.id===p.id?`<i class="fcr">${CROWN}</i>`:''}${esc([...String(p.name)][0]||'?').toUpperCase()}<em>${p.id===me?'Dig':esc(String(p.name).slice(0,8))}</em></span>`).join('');
+    h+=`<div class="nd" data-n="${i}"><button style="left:${x}%" ${open?`data-pre="${i}"`:'disabled'} class="${cur?'cur':''}${open&&st===3?' gold':''}${open?'':' lk'}" aria-label="Bane ${i}">${open&&st===3?`<i class="ncr">${CROWN}</i>`:''}${open?i:'<svg class="lki" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'}<small>${open?('★'.repeat(st)+(st<3?`<s>${'★'.repeat(3-st)}</s>`:'')):i}</small></button>${fm}</div>`;
     pts.push([x,y+32]);y+=64;
   }
-  const svg=`<svg viewBox="0 0 100 ${y}" preserveAspectRatio="none" style="height:${y}px"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="light-dark(#ffd6e5,#4a2d4f)" stroke-width="22" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="3 9" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const tile=(a,ic,lab,dot,sub)=>`<button class="mt" data-a="${a}">${dot?'<i class="dot"></i>':''}<span class="mti">${ic}</span><span>${lab}</span>${sub?`<small>${sub}</small>`:''}</button>`;
-  const ms=keep&&$('map')?$('map').scrollTop:null;
-  open(`<h2>Baner</h2><div class="tot" style="margin:0 auto 6px">${STAR}${totalStars()}</div><div class="mtiles">${tile('wheel',ico('wheel'),'Lykkehjul',wheelReady(),wheelFree()?'Gratis':save.ev.wt?save.ev.wt+' drej':'')}${tile('pass',ico('pass'),'Sæsonpas',spReady(),`trin ${Math.min(SP_REW.length,spTier()+1)}`)}${tile('pot',ico('pot'),'Slikskat',potReady(),fmt(save.ev.pc))}${tile('missions','<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M8 9l2 2 4-4M8 15h8" stroke="#2fbf71" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>','Missioner',misReady())}${tile('daily','<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#3a0d24" stroke-width="1.4"/><path d="M3 10h18" stroke="#ff2f6d" stroke-width="3"/><path d="M8 3v4M16 3v4" stroke="#3a0d24" stroke-width="2" stroke-linecap="round"/><path d="M12 12.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#ffc21a"/></svg>','Udfordring',save.max>=16&&!dailyNow().won,save.max<16?'fra bane 16':dailyNow().won?'✓':'')}${tile('fam','<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5" fill="#3fa7ff"/><circle cx="16" cy="9" r="3" fill="#2fbf71"/><path d="M2 20c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5z" fill="#3fa7ff"/><path d="M11.5 20c.3-3.6 2.2-5.6 4.5-5.6s4.5 2 4.5 5.6z" fill="#2fbf71"/></svg>','Familie',false)}${tile('shop','<svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5z" fill="#ff5c8d" stroke="#3a0d24" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 9V7a4 4 0 0 1 8 0v2" fill="none" stroke="#3a0d24" stroke-width="1.6"/></svg>','Butik',false)}</div>
-  <div class="map" id="map">${svg}${h}</div>
-  <div class="btns"><button data-a="home">Forside</button>${isDaily?'':`<button data-a="again">Genstart bane ${L}</button>`}<button data-a="how">Sådan spiller du</button><button data-a="close">Luk</button></div><p class="ver">Version ${VER} · ${sync}</p>`,true);
-  const m=$('map');mapToken(m,ms);
+  const P=pts.map(p=>p.join(',')).join(' ');
+  const svg=`<svg viewBox="0 0 100 ${y}" preserveAspectRatio="none" style="height:${y}px"><polyline points="${P}" fill="none" stroke="light-dark(#ffd6e5,#4a2d4f)" stroke-width="22" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${P}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="3 9" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const b=$('pbody');
+  b.innerHTML=`<div class="lvtop"><span class="tot">${STAR}${fmt(totalStars())}</span></div><div class="map pmap" id="map">${svg}${h}</div>`;
+  mapToken($('map'),b,fromLevels&&levelsScroll!==null?levelsScroll:null);
   mapFam();
 }
-function mapToken(m,ms){
+function mapToken(m,sc,ms){
   if(!m)return;const goal=save.max,from=Math.min(save.ev.mp||goal,goal);
-  const nodeOf=n=>{const b=m.querySelector(`[aria-label="Bane ${n}"]`);return b&&b.parentNode};
-  const tg=nodeOf(goal);if(!tg)return;let fr=nodeOf(from)||tg;
-  const pos=nd=>{const b=nd.querySelector('button');return{x:b.offsetLeft,y:nd.offsetTop-30}};
-  const tk=document.createElement('div');tk.className='tok';tk.innerHTML=`<img alt="" src="${icon(0)}"><i></i>`;m.appendChild(tk);
+  const nodeOf=n=>m.querySelector(`.nd[data-n="${n}"]`);
+  const tg=nodeOf(goal);if(!tg)return;const fr=nodeOf(from)||tg;
+  const pos=nd=>{const b=nd.querySelector('button'),W=m.clientWidth,side=b.offsetLeft>W/2?1:-1;let x=b.offsetLeft+side*52;if(x>W-24||x<24)x=b.offsetLeft-side*52;return{x:Math.max(24,Math.min(W-24,x)),y:nd.offsetTop+10}};
+  const tk=document.createElement('div');tk.className='tok';tk.innerHTML=`<img alt="" src="${icon(0)}"><b class="ke"></b><i></i>`;m.appendChild(tk);
   const put=(p,anim)=>{tk.style.transition=anim?'left .55s ease-in-out, top .55s ease-in-out':'none';tk.style.left=p.x+'px';tk.style.top=p.y+'px'};
   put(pos(fr),false);
-  const center=nd=>Math.max(0,nd.offsetTop-m.clientHeight/2+32);
-  if(ms!==null&&ms!==undefined)m.scrollTop=ms;else m.scrollTop=center(fr);
+  const center=nd=>Math.max(0,m.offsetTop+nd.offsetTop-sc.clientHeight/2+32);
+  sc.scrollTop=ms!==null&&ms!==undefined?ms:center(fr);
   if(fr===tg||FAST){save.ev.mp=goal;return}
-  /* hop fra bane til bane frem til den nye */
   const steps=[];for(let n=from+1;n<=goal;n++){const nd=nodeOf(n);if(nd)steps.push(nd)}
   let i=0;const hop=()=>{if(!tk.isConnected)return;if(i>=steps.length){save.ev.mp=goal;persist();tk.classList.remove('hop');sfx('coin');return}
-    const nd=steps[i++];tk.classList.remove('hop');void tk.offsetWidth;tk.classList.add('hop');put(pos(nd),true);m.scrollTo({top:center(nd),behavior:'smooth'});sfx('make');setTimeout(hop,620)};
+    const nd=steps[i++];tk.classList.remove('hop');void tk.offsetWidth;tk.classList.add('hop');put(pos(nd),true);sc.scrollTo({top:center(nd),behavior:'smooth'});sfx('make');setTimeout(hop,620)};
   setTimeout(hop,450);
 }
 function goalHtml(c,live){
@@ -1867,14 +1905,14 @@ function missionsUI(){
   const d=missionsNow();
   const rows=d.k.map((x,i)=>{const r=MISR[i],done=d.p[i]>=d.v[i],rew=`${r.c?`+${r.c} <i class="ci"></i>`:''}${r.b?` +1 ${BOOST[r.b].n}`:''}`;
     return`<div class="row"><div>${MIS[x][0].replace('{n}',d.v[i])}<small>${Math.min(d.p[i],d.v[i])} / ${d.v[i]} · ${rew}</small></div>${d.g[i]?'<b>✓</b>':done?`<button class="main" data-claim="${i}">Hent</button>`:''}<progress max="${d.v[i]}" value="${Math.min(d.p[i],d.v[i])}"></progress></div>`}).join('');
-  open(`<h2>Dagens missioner</h2><p style="font-size:14px">Nye missioner hver dag ved midnat.</p><div class="set mis">${rows}</div><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);
+  pOpen('missions',`<h2>Dagens missioner</h2><p style="font-size:14px">Nye missioner hver dag ved midnat.</p><div class="set mis">${rows}</div><div class="btns"><button data-a="levels">Baner</button><button class="main" data-a="close">Luk</button></div>`);
 }
 function claim(i){const d=missionsNow();if(d.g[i]||d.p[i]<d.v[i])return;d.g[i]=1;const r=MISR[i];if(r.c)save.coins+=r.c;if(r.b)save.inv[r.b]++;persist();coinsUI();renderBoost();sfx('coin');vib(20);missionsUI();ui()}
 function statsHtml(){const t=save.st;return`<div class="row"><div>Baner klaret</div><b>${fmt(t.won)}</b></div><div class="row"><div>Slik fjernet</div><b>${fmt(t.candy)}</b></div><div class="row"><div>Specialslik lavet</div><b>${fmt(t.made)}</b></div><div class="row"><div>Bedste kæde</div><b>${t.best}</b></div><div class="row"><div>Stjerner i alt</div><b>${totalStars()}</b></div>`}
-card.addEventListener('click',e=>{
+function cardClick(e){
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lv){start(+b.dataset.lv);return}
-  if(b.dataset.pre){preLevel(+b.dataset.pre);return}
+  if(b.dataset.pre){if(curPage==='levels'){fromLevels=true;levelsScroll=$('pbody').scrollTop}preLevel(+b.dataset.pre);return}
   if(b.dataset.help){howTo(b.dataset.help,+b.dataset.n||0);return}
   if(b.dataset.hs){const e=$('hs-'+b.dataset.hs),hb=$('hbody');if(e&&hb)hb.scrollTop=e.offsetTop-hb.offsetTop-4;return}
   if(b.dataset.pb){const k=b.dataset.pb;if(preSel.includes(k))preSel=preSel.filter(x=>x!==k);else if(preSel.length<2&&save.inv[k]>0)preSel.push(k);else if(preSel.length>=2)banner('Højst 2 boostere');const top=card.scrollTop;preLevel(preFor,true);card.scrollTop=top;return}
@@ -1887,24 +1925,23 @@ card.addEventListener('click',e=>{
   if(a==='next')start(L+1);else if(a==='again'){if(isDaily)dailyStart();else start(L)}else if(a==='close')close();else if(a==='upd'&&window.__updGo)window.__updGo();
   else if(a==='more'){if(save.coins<60||isDaily)return;if(cfg.prevStreak){save.streak=cfg.prevStreak;cfg.prevStreak=0}save.coins-=60;persist();mimi('calm');coinsUI();sfx('coin');moves+=5;ended=false;endScreen=null;close();ui()}
   else if(a==='levels')levels();
-  else if(a==='daily')dailyUI();
+  else if(a==='daily')goPage('daily');
   else if(a&&a.startsWith('f-')){famAction(a,b);return}
   else if(a==='fam'){famData=null;famUI();famLoad()}
   else if(a==='dstart')dailyStart();
-  else if(a==='missions')missionsUI();
-  else if(a==='mapall'){mapAll=true;levels()}
-  else if(a==='home'){modal.classList.remove('open');showStart()}
+  else if(a==='missions')goPage('missions');
+  else if(a==='home')goHome();
   else if(a==='prof')profileUI();
-  else if(a==='wheel')wheelUI();
+  else if(a==='wheel')goPage('wheel');
   else if(a==='spin')wheelGo();
-  else if(a==='pot')potUI();
-  else if(a==='pass')spUI();
+  else if(a==='pot')goPage('pot');
+  else if(a==='pass')goPage('pass');
   else if(a==='spget')spGet();
   else if(a==='potget')potGet();
   else if(a==='how')howTo();
   else if(a==='settings')settings();
   else if(b.dataset.opt){const k=b.dataset.opt;save.opt[k]=save.opt[k]?0:1;persist();if(k==='snd'&&save.opt.snd)audioInit();if(k==='mus'){if(save.opt.mus){audioInit();musicStart()}else musicStop()}if(k==='vib')vib(30);settings()}
-  else if(a==='shop')shop();
+  else if(a==='shop')goPage('shop');
   else if(a==='backup')backup();
   else if(a==='copy'){const t=$('bcode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>$('bmsg').textContent='Kopieret! Gem den fx i Noter.',()=>$('bmsg').textContent='Markér teksten og kopiér den selv.')}catch(_){$('bmsg').textContent='Markér teksten og kopiér den selv.'}}
   else if(a==='restore'){const d=readCode($('bin').value);if(!d){$('bmsg2').textContent='Koden virker ikke – tjek at du har det hele med.';return}
@@ -1915,7 +1952,8 @@ card.addEventListener('click',e=>{
   else if(b.dataset.buy){const k=b.dataset.buy;if(save.coins>=BOOST[k].p){save.coins-=BOOST[k].p;save.inv[k]++;persist();coinsUI();renderBoost();sfx('coin');shop()}}
   else if(b.dataset.sk){const t=b.dataset.sk;if(!save.skins.includes(t)){if(save.coins<SKINS[t].p)return;save.coins-=SKINS[t].p;save.skins.push(t)}save.skin=t;sprites={};icons={};$('goal')._h=null;$('boost')._h=null;need=true;persist();coinsUI();ui();renderBoost();shop()}
   else if(b.dataset.th){const t=b.dataset.th;if(!save.themes.includes(t)){if(save.coins<THEMES[t].p)return;save.coins-=THEMES[t].p;save.themes.push(t)}save.theme=t;persist();applyTheme();coinsUI();shop()}
-});
+}
+card.addEventListener('click',cardClick);
 function settings(){
   const tg=(k,on)=>`<button data-opt="${k}" class="${on?'on':''}" aria-pressed="${on?'true':'false'}">${on?'Til':'Fra'}</button>`;
   open(`<h2>Indstillinger</h2><div class="set"><div class="row"><div>Musik</div>${tg('mus',save.opt.mus)}</div><div class="row"><div>Effekter<small>Lyde fra spillet</small></div>${tg('snd',save.opt.snd)}</div><div class="row"><div>Vibration<small>Virker ikke på alle telefoner</small></div>${tg('vib',save.opt.vib)}</div>
@@ -2118,7 +2156,7 @@ function shop(tab){
   }
   const tb=[['boost','Boostere'],['skin','Slik'],['theme','Temaer']].map(([k,n])=>`<button data-tab="${k}" class="${shopTab===k?'cur':''}">${n}</button>`).join('');
   const sc=$('card').querySelector('.shop'),top=sc&&modal.classList.contains('open')?sc.scrollTop:0;
-  open(`<h2>Butik</h2><p class="reward"><i class="ci"></i> ${fmt(save.coins)}</p><div class="tabs">${tb}</div><div class="shop">${body}</div><p style="font-size:13px;opacity:.75;margin:0">Tjen mønter ved at klare baner – flere stjerner giver flere mønter.</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
+  pOpen('shop',`<h2>Butik</h2><p class="reward"><i class="ci"></i> ${fmt(save.coins)}</p><div class="tabs">${tb}</div><div class="shop">${body}</div><p style="font-size:13px;opacity:.75;margin:0">Tjen mønter ved at klare baner – flere stjerner giver flere mønter.</p><div class="btns"><button class="main" data-a="close">Luk</button></div>`);
   if(!tab&&top){const n=$('card').querySelector('.shop');if(n)n.scrollTop=top}
 }
 function openBag(){
@@ -2170,7 +2208,7 @@ function start(n,o){
   L=isDaily?o.daily.baseN:n;cfg=isDaily?o.daily:makeLevel(n);nc=cfg.nc;mask=cfg.mask;jel=cfg.jel.map(r=>r.slice());box=cfg.box.map(r=>r.slice());lock=cfg.lock.map(r=>r.slice());gl=cfg.gl?cfg.gl.map(r=>r.slice()):cfg.mask.map(r=>r.map(()=>0));mach=(cfg.mach||[]).map((m,i)=>({r:m.r,c:m.c,hp:m.hp,max:m.hp,make:m.make,cd:3+i,hit:0}));ord=cfg.ord?{...cfg.ord}:null;
   ingLeft=cfg.ing||0;ingSpawn=0;spLeft=cfg.sp||0;
   moves=cfg.moves;score=0;ended=false;busy=false;sel=null;hint=null;parts=[];fx=[];dying=[];combo=1;
-  goal=cfg.items?{...cfg.items}:null;tool=null;if(startUp)hideStart();bgDirty=need=true;
+  goal=cfg.items?{...cfg.items}:null;tool=null;if(startUp||curPage)leavePages();bgDirty=need=true;
   if(cfg.pre){rnd=rng(n*101+7);fill();applyPreset(cfg.pre);rnd=Math.random}else if(isDaily){rnd=rng(cfg.seed);fill();rnd=Math.random}else fill();
   if(!isDaily){giveStreakBonus();if(o.pre)applyPre(o.pre)}
   setWorld(worldIdx(L));mimi('calm');bubEl.classList.remove('show');
