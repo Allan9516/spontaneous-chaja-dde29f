@@ -197,7 +197,7 @@ button:active{transform:translateY(2px);box-shadow:none}
 .lr .dig{font-size:11px;background:var(--acc);color:#fff;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .lr .dt{grid-column:2/4;font-size:12px;opacity:.8;display:flex;flex-wrap:wrap;gap:2px 10px}
 .lr .rm{grid-row:1;grid-column:3;min-height:34px;padding:0 10px;font-size:13px}
-@media(max-width:360px){.boost button{font-size:10.5px;overflow-wrap:anywhere}.boost{gap:4px}.foot{gap:5px}.foot .sc small{display:none}.foot button{padding:0 11px}.coin{padding:0 9px}.iconbtn{width:40px}}
+@media(max-width:360px){.boost button{font-size:10px;padding:4px 0;overflow-wrap:normal;-webkit-hyphens:auto;hyphens:auto;letter-spacing:-.2px}.boost{gap:3px}.foot{gap:5px}.foot .sc small{display:none}.foot button{padding:0 11px}.coin{padding:0 9px}.iconbtn{width:40px}}
 @media(prefers-reduced-motion:reduce){.mimi svg,.mimi .eo,.mimi.calm svg,.mimi.happy svg,.mimi.cheer svg,.mimi.worried svg,.conf i{animation:none!important}.conf{display:none}.stars svg.on{animation:none}#fill{transition:none}.hl{animation:none;box-shadow:0 0 0 4px var(--gold)}}
 </style>
 </head>
@@ -239,7 +239,7 @@ const stats={sp:0,made:0,best:0};const BONUS_PTS=300;let bonusPts=0,inBonus=fals
 let box=[],lock=[],ingLeft=0,spLeft=0,ingSpawn=0;
 let gl=[],mach=[],ord=null,glNow=new Set(),grid=[],mask=[],jel=[],L=1,cfg,moves=0,score=0,busy=false,goal=null,nc=5,parts=[],fx=[],dying=[],waiters=[],sel=null,lastAct=Date.now(),hint=null,ended=false,combo=1;
 const VER='2.3.1';
-const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1,mus:1},tut:{},giftL:0,streak:0,streakFor:0,daily:{d:'',n:0,best:0,won:0,rw:0,cs:0},fam:null,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
+const DEF=()=>({max:1,stars:{},coins:200,inv:{hammer:2,shuffle:1,bomb:1,moves:0,stripe:0,rocket:1},themes:['berry'],theme:'berry',skins:['classic'],skin:'classic',gift:'',at:0,last:0,opt:{snd:1,vib:1,mus:1},tut:{},giftL:0,streak:0,streakFor:0,daily:{d:'',n:0,best:0,won:0,rw:0,cs:0},fam:null,cal:0,dm:{d:'',k:[],v:[],p:[],g:[]},st:{won:0,candy:0,made:0,best:0}});
 let save=DEF();
 try{save=Object.assign(DEF(),JSON.parse(localStorage.getItem('sukkerstorm'))||{})}catch(e){}
 /* familie-data gemmes kun lokalt: ikke i backup-koden og ikke i Claude-gemningen */
@@ -260,7 +260,7 @@ function normDm(x){const o={d:'',k:[],v:[],p:[],g:[]};if(!x||typeof x!=='object'
   for(const f of['v','p','g'])o[f]=[0,1,2].map(i=>Math.max(0,Math.min(1e6,Math.floor(+(Array.isArray(x[f])?x[f][i]:0))||0)));return o}
 function fixSave(){const d=DEF();const ro=save.opt&&typeof save.opt==='object'?save.opt:{};save.opt=Object.assign(d.opt,ro);save.opt.snd=save.opt.snd?1:0;save.opt.vib=save.opt.vib?1:0;save.opt.mus=ro.mus===undefined?save.opt.snd:(ro.mus?1:0);save.streak=Math.max(0,Math.min(3,Math.floor(+save.streak)||0));save.streakFor=Math.max(0,Math.floor(+save.streakFor)||0);save.daily=normDaily(save.daily);save.fam=normFam(save.fam);if(!save.tut||typeof save.tut!=='object'||Array.isArray(save.tut))save.tut={};save.last=Math.max(0,Math.floor(+save.last)||0);save.giftL=save.giftL?1:0;save.cal=Math.max(0,Math.floor(+save.cal)||0);save.st=normSt(save.st);save.dm=normDm(save.dm);save.inv=Object.assign(d.inv,save.inv||{});for(const k in save.inv)save.inv[k]=Math.max(0,Math.floor(+save.inv[k])||0);if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skins.includes('classic'))save.skins.unshift('classic');if(!save.skins.includes(save.skin))save.skin='classic'}
 const THEMES={berry:{n:'Hindbær',p:0,bg:'#ffd3e2',dk:'#1d1220',tray:'#1d5866'},mint:{n:'Mynte',p:300,bg:'#c6f1df',dk:'#0f241f',tray:'#8a2d5f'},sky:{n:'Himmel',p:500,bg:'#cfe5ff',dk:'#0e1a2e',tray:'#d94a32'},sun:{n:'Solnedgang',p:800,bg:'#ffdcae',dk:'#2a160c',tray:'#3b2c80'},night:{n:'Stjernenat',p:1200,bg:'#d9d4ff',dk:'#120f26',tray:'#0b0a18'},gold:{n:'Guldæske',p:2000,bg:'#fff0a8',dk:'#221c08',tray:'#16161e'}};
-const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Gør et tilfældigt slik til en regnbuekugle',p:100}};
+const BOOST={hammer:{n:'Hammer',d:'Knus ét slik – koster ikke et træk',p:60},shuffle:{n:'Bland',d:'Bland hele brættet',p:40},stripe:{n:'Striber',d:'Gør 3 tilfældige slik stribede',p:70},moves:{n:'+3 træk',d:'Giver 3 ekstra træk midt i en bane',p:80},bomb:{n:'Regnbue',d:'Vælg selv et slik, der bliver til en regnbuekugle',p:100},rocket:{n:'Raket',d:'Vælg en række – raketten rydder hele rækken',p:70}};
 const SKINS={classic:{n:'Klassisk',d:'Det almindelige blanke slik',p:0},gem:{n:'Ædelsten',d:'Slibede sten med glimt',p:400},pastel:{n:'Pastel',d:'Bløde, lyse farver',p:600},neon:{n:'Neon',d:'Selvlysende slik i mørket',p:1000}};
 const BAG={n:'Lykkepose',d:'1–3 tilfældige boostere – måske med mønter i',p:150};
 const localDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1373,7 +1373,7 @@ function dailyNow(){const t=today();if(save.daily.d!==t){dailyConsole(true);save
 /* tredje forsøg forladt uden at blive spillet færdigt: trøstepræmien gives alligevel, én gang */
 function dailyConsole(quiet){const d=save.daily;if(!d||d.n<3||d.won||d.cs||(isDaily&&!ended))return false;d.cs=1;save.coins+=25;persist();coinsUI();if(!quiet)banner('Trøstepræmie +25');return true}
 const dailyAdv=d=>d.a===0||d.a===1?d.a===1:save.max>=36;
-const dailyBoost=d=>Object.keys(BOOST)[hashStr(d+'b')%Object.keys(BOOST).length];
+const DAILY_BK=['hammer','shuffle','stripe','moves','bomb'];const dailyBoost=d=>DAILY_BK[hashStr(d+'b')%DAILY_BK.length];
 function dailyCfg(d,adv){
   adv=adv===undefined?save.max>=36:!!adv;const R=rng(hashStr(d)^(adv?0x5bd1e995:0x1b873593));
   for(let t=0;t<300;t++){
@@ -1533,7 +1533,7 @@ async function famAction(a,b){
 
 /* ---------- sprog: dansk / tysk ---------- */
 const DE_EX={'Ny på brættet':'Neu auf dem Spielfeld','Forstået':'Verstanden','Vis pointgrænser for stjerner':'Punktegrenzen für Sterne zeigen','inkl. bonus':'inkl. Bonus','3 stjerner sikret':'3 Sterne sicher','Point til 3 stjerner nået':'Punkte für 3 Sterne erreicht','klar målet':'Ziel schaffen','Klar målet':'Ziel schaffen','Mimis bestilling':'Mimis Bestellung','Nye forhindringer!':'Neue Hindernisse!','Se bane 61':'Level 61 ansehen','Maskine knust!':'Maschine zerstört!','Bane':'Level','Baner':'Level','Træk':'Züge','Point':'Punkte','Butik':'Shop','Luk':'Schließen','Spil':'Spielen','Brug':'Benutzen','Hent':'Laden','Tak!':'Danke!','Nå':'Ziel','Saml':'Sammle','Fjern gelé':'Gelee entfernen',
-'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
+'Bland':'Mischen','Striber':'Streifen','Regnbue':'Regenbogen','Raket':'Rakete','Raket!':'Rakete!','Tryk på en række':'Tippe auf eine Reihe','Vælg et andet slik':'Anderes Bonbon','+3 træk':'+3 Züge','Boostere':'Booster','Slik':'Bonbons','Temaer':'Themen','Lykkepose':'Glückstüte','Lykkepose!':'Glückstüte!',
 'Du fik:':'Du hast bekommen:','Du har':'Du hast','Hentet!':'Geladen!','Dagens gave':'Geschenk des Tages','Ikke flere træk':'Keine Züge mehr','Prøv igen':'Nochmal','Spil igen':'Nochmal spielen','Næste bane':'Nächstes Level',
 'Kopiér kode':'Code kopieren','Tilbage til butik':'Zurück zum Shop','I brug':'In Benutzung','Ejer du':'Gehört dir','Klassisk':'Klassisch','Ædelsten':'Edelstein','Pastel':'Pastell',
 'Hindbær':'Himbeere','Mynte':'Minze','Solnedgang':'Sonnenuntergang','Stjernenat':'Sternennacht','Guldæske':'Goldschachtel','Nye farver til spillet':'Neue Farben fürs Spiel',
@@ -1554,7 +1554,7 @@ const DE_EX={'Ny på brættet':'Neu auf dem Spielfeld','Forstået':'Verstanden',
 'Bolsjebakkerne':'Bonbonhügel','Iskrystalfjorden':'Eiskristallfjord','Sukkerskyerne':'Zuckerwolken','træk':'Züge'};
 const DE_PH=[
 ['Knus ét slik – koster ikke et træk','Zerschlage ein Bonbon – kostet keinen Zug'],['Bland hele brættet','Mische das ganze Spielfeld'],['Gør 3 tilfældige slik stribede','Macht 3 zufällige Bonbons gestreift'],
-['Giver 3 ekstra træk midt i en bane','Gibt 3 extra Züge mitten im Level'],['Gør et tilfældigt slik til en regnbuekugle','Macht ein zufälliges Bonbon zur Regenbogenkugel'],
+['Giver 3 ekstra træk midt i en bane','Gibt 3 extra Züge mitten im Level'],['Gør et tilfældigt slik til en regnbuekugle','Macht ein zufälliges Bonbon zur Regenbogenkugel'],['Vælg selv et slik, der bliver til en regnbuekugle','Wähle selbst ein Bonbon, das zur Regenbogenkugel wird'],['Vælg en række – raketten rydder hele rækken','Wähle eine Reihe – die Rakete räumt die ganze Reihe ab'],
 ['2–4 tilfældige boostere – måske med mønter i','2–4 zufällige Booster – vielleicht mit Münzen'],['Det almindelige blanke slik','Die normalen glänzenden Bonbons'],['Slibede sten med glimt','Geschliffene Steine mit Funkeln'],
 ['Bløde, lyse farver','Sanfte, helle Farben'],['Selvlysende slik i mørket','Leuchtende Bonbons im Dunkeln'],
 ['Tjen mønter ved at klare baner – flere stjerner giver flere mønter.','Verdiene Münzen, indem du Level schaffst – mehr Sterne bringen mehr Münzen.'],
@@ -1831,7 +1831,8 @@ const MECH=[
  {id:'b_shuffle',sec:'boost',ic:()=>`<span class="hico">${ico('shuffle')}</span>`,da:['Bland','Blander brættet. Kasser og maskiner står fast, og slik under lås eller sukkerlag bliver liggende.'],de:['Mischen','Mischt das Spielfeld. Kisten und Maschinen bleiben stehen, Bonbons unter Schloss oder Zuckerschicht bleiben liegen.']},
  {id:'b_stripe',sec:'boost',ic:()=>`<span class="hico">${ico('stripe')}</span>`,da:['Striber','Gør 3 tilfældige slik stribede.'],de:['Streifen','Macht 3 zufällige Bonbons gestreift.']},
  {id:'b_moves',sec:'boost',ic:()=>`<span class="hico">${ico('moves')}</span>`,da:['+3 træk','Giver 3 ekstra træk midt i en bane.'],de:['+3 Züge','Gibt 3 zusätzliche Züge mitten im Level.']},
- {id:'b_bomb',sec:'boost',ic:()=>`<span class="hico">${ico('bomb')}</span>`,da:['Regnbue','Gør et tilfældigt slik til en regnbuekugle.'],de:['Regenbogen','Macht ein zufälliges Bonbon zur Regenbogenkugel.']},
+ {id:'b_bomb',sec:'boost',ic:()=>`<span class="hico">${ico('bomb')}</span>`,da:['Regnbue','Tryk på Regnbue og derefter på det slik, der skal blive til en regnbuekugle. Tryk på knappen igen for at fortryde.'],de:['Regenbogen','Tippe auf Regenbogen und dann auf das Bonbon, das zur Regenbogenkugel werden soll. Tippe nochmal auf den Knopf, um abzubrechen.']},
+ {id:'b_rocket',sec:'boost',ic:()=>`<span class="hico">${ico('rocket')}</span>`,da:['Raket','Tryk på Raket og derefter på en række. Raketten rydder hele rækken ligesom et stribet slik. Koster ikke et træk.'],de:['Rakete','Tippe auf Rakete und dann auf eine Reihe. Die Rakete räumt die ganze Reihe ab wie ein gestreiftes Bonbon. Kostet keinen Zug.']},
  {id:'pre',sec:'boost',ic:()=>`<span class="hico">${ico('stripe')}</span>`,da:['Boostere før banen','Fra bane 15 kan du tage højst 2 med ind i banen: Striber, Regnbue eller +3 træk.'],de:['Hilfen vor dem Level','Ab Level 15 kannst du höchstens 2 mit ins Level nehmen: Streifen, Regenbogen oder +3 Züge.']},
  {id:'streak',sec:'boost',ic:()=>`<span class="hico" style="color:#ff7a1a">${FLAME}</span>`,da:['Sejrsstreak','Fra bane 15: Klar nye baner i træk for en startbonus. 1 sejr giver et stribet slik, 2 et indpakket og 3 en regnbuekugle. Et tab på den nyeste bane nulstiller den.'],de:['Siegesserie','Ab Level 15: Schaffe neue Level hintereinander für einen Startbonus. 1 Sieg gibt ein gestreiftes Bonbon, 2 ein verpacktes und 3 eine Regenbogenkugel. Eine Niederlage im neuesten Level setzt sie zurück.']},
  {id:'more5',sec:'boost',ic:()=>hNum('+5'),da:['+5 træk efter tab','Køb 5 ekstra træk for 60 mønter, når trækkene slipper op. På den nyeste bane får du også din sejrsstreak tilbage.'],de:['+5 Züge nach Niederlage','Kaufe 5 zusätzliche Züge für 60 Münzen, wenn die Züge aufgebraucht sind. Im neuesten Level bekommst du auch deine Siegesserie zurück.']}
@@ -1912,6 +1913,7 @@ const ICO={hammer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
 bomb:()=>`<img alt="" src="${icons.b||(icons.b=spr({c:-1,s:'b'}).toDataURL())}">`,
 stripe:()=>`<img alt="" src="${spSrc('h')}">`,
+rocket:'<svg viewBox="0 0 24 24"><path d="M14.5 3.5c3-1 5.5-1 6-.5s.5 3-.5 6l-6.5 6.5-5-5z" fill="#e8ecf5" stroke="#3a0d24" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15.6" cy="8.4" r="1.9" fill="#3fa7ff" stroke="#3a0d24" stroke-width="1.1"/><path d="M8.5 10.5l-4 .5-2 3 4 .5zM13.5 15.5l-.5 4-3 2-.5-4z" fill="#ff2f6d" stroke="#3a0d24" stroke-width="1.1" stroke-linejoin="round"/><path d="M7.5 14.5c-2 .5-3.5 2.5-4 6 3.5-.5 5.5-2 6-4z" fill="#ffc21a" stroke="#3a0d24" stroke-width="1.1" stroke-linejoin="round"/></svg>',
 moves:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff2f6d"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">+3</text></svg>',
 bag:'<svg viewBox="0 0 24 24"><path d="M7 8c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#a3003a" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#ff2f6d"/><path d="M12 11l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#ffc21a"/></svg>'};
 const ico=k=>typeof ICO[k]==='function'?ICO[k]():ICO[k];
@@ -1928,7 +1930,7 @@ $('boost').addEventListener('click',async e=>{
   if(tipOn&&tipKey!=='boost')return;
   if(tipKey==='boost')hideTip(false);
   if(!save.inv[k]){shop();return}
-  if(k==='hammer'){tool=tool==='hammer'?null:'hammer';sel=null;if(tool)banner('Tryk på et slik');renderBoost();return}
+  if(k==='hammer'||k==='bomb'||k==='rocket'){tool=tool===k?null:k;sel=null;if(tool)banner(k==='hammer'?'Tryk på et slik':k==='bomb'?'Tryk på et slik':'Tryk på en række');renderBoost();return}
   if(tipKey==='boost')hideTip(false);
   const cand=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=grid[r][c];if(p&&!p.s&&p.c>=0&&!lock[r][c]&&!glz(r,c))cand.push(p)}
   if((k==='stripe'||k==='bomb')&&!cand.length){banner('Ikke muligt nu');return}
@@ -1936,9 +1938,20 @@ $('boost').addEventListener('click',async e=>{
   if(k==='shuffle'){await reshuffle();combo=1;await cascade()}
   else if(k==='moves'){moves+=3;banner('+3 træk');sfx('coin')}
   else if(k==='stripe'){for(let i=0;i<3&&cand.length;i++){const p=cand.splice(ri(cand.length),1)[0];p.s=Math.random()<.5?'h':'v';p.sc=1.6}banner('Striber!');sfx('make')}
-  else{const p=cand[ri(cand.length)];p.s='b';p.c=-1;p.sc=1.6;banner('Regnbuekugle!');sfx('rainbow')}
   busy=false;ui();check();
 });
+const bombOk=(r,c)=>{const p=grid[r][c];return !!(p&&!p.s&&p.c>=0&&!lock[r][c]&&!glz(r,c)&&!isM(r,c))};
+function useBomb(r,c){
+  if(!bombOk(r,c)){banner('Vælg et andet slik');return}
+  const p=grid[r][c];tool=null;save.inv.bomb--;persist();renderBoost();lastAct=Date.now();hint=null;vib(20);
+  p.s='b';p.c=-1;p.sc=1.6;banner('Regnbuekugle!');sfx('rainbow');ui();check();
+}
+async function useRocket(r){
+  tool=null;busy=true;save.inv.rocket--;persist();renderBoost();hint=null;combo=1;sfx('stripe');vib(20);
+  const set=new Set();for(let i=0;i<N;i++)if(mask[r][i])set.add(r*N+i);
+  fx.push({t:'h',r,c:Math.floor(N/2),l:1});banner('Raket!');blast(set);await after();await cascade();
+  busy=false;lastAct=Date.now();ui();check();
+}
 async function useHammer(r,c){
   tool=null;busy=true;save.inv.hammer--;persist();renderBoost();hint=null;combo=1;sfx('hammer');vib(20);
   fx.push({t:'w',r,c,l:1});blast(new Set([r*N+c]));await after();await cascade();
@@ -2037,7 +2050,7 @@ function news61(){
 /* ---------- input: swipe eller tryk-tryk ---------- */
 let down=null;
 const cellAt=(e,any)=>{const b=cvs.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);return r>=0&&r<N&&c>=0&&c<N&&(grid[r][c]||any&&(box[r][c]>0||isM(r,c)))?{r,c}:null};
-cvs.addEventListener('pointerdown',e=>{if(tipOn)return;if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;const p=cellAt(e,tool==='hammer');if(!p)return;if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c===-2){banner('Ikke muligt nu');return}useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointerdown',e=>{if(tipOn)return;if(ended&&!busy&&endScreen&&!modal.classList.contains('open')){endScreen();return}if(busy||ended)return;if(tool==='rocket'){const b=cvs.getBoundingClientRect(),r=Math.floor((e.clientY-b.top)/b.height*N);if(r>=0&&r<N&&mask[r].some(Boolean))useRocket(r);return}const p=cellAt(e,tool==='hammer');if(!p)return;if(tool==='bomb'){useBomb(p.r,p.c);return}if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c===-2){banner('Ikke muligt nu');return}useHammer(p.r,p.c);return}down={...p,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cs=cvs.getBoundingClientRect().width/N;
   if(Math.hypot(dx,dy)<cs*.35)return;
@@ -2061,6 +2074,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){
     e.preventDefault();if(ended&&endScreen&&!busy){endScreen();return}if(!kb||busy||ended)return;
     const p={r:kb.r,c:kb.c};
+    if(tool==='rocket'){if(mask[p.r].some(Boolean))useRocket(p.r);return}
+    if(tool==='bomb'){useBomb(p.r,p.c);return}
     if(tool==='hammer'){if(grid[p.r][p.c]&&grid[p.r][p.c].c!==-2||box[p.r][p.c]>0)useHammer(p.r,p.c);return}
     if(!grid[p.r][p.c])return;
     if(sel&&Math.abs(sel.r-p.r)+Math.abs(sel.c-p.c)===1){const s0=sel;sel=null;trySwap(s0,p)}
